@@ -1,0 +1,136 @@
+# Erfolge – werden von lernpfad.js ausgewertet. Regel-Typen siehe python/achievements.yml:
+#   solved, module, all-modules, practice, first-try, no-help, comeback, streak, xp, hour
+# secret: true -> Titel/Beschreibung bleiben bis zum Freischalten verborgen
+
+- id: hello-latex
+  icon: "👋"
+  title: "Hello, LaTeX!"
+  description: "Solve your very first exercise."
+  rule: { solved: 1 }
+
+- id: warming-up
+  icon: "🔥"
+  title: "Warming Up"
+  description: "Solve 10 exercises."
+  rule: { solved: 10 }
+
+- id: fifty
+  icon: "🏃"
+  title: "In the Flow"
+  description: "Solve 40 exercises."
+  rule: { solved: 40 }
+
+- id: sharpshooter
+  icon: "🎯"
+  title: "Sharpshooter"
+  description: "Solve 5 exercises on the first try."
+  rule: { first-try: 5 }
+
+- id: no-cheat-sheet
+  icon: "🧠"
+  title: "No Cheat Sheet"
+  description: "Solve 10 exercises without opening a hint or the solution."
+  rule: { no-help: 10 }
+
+- id: bug-hunter
+  icon: "🐛"
+  title: "Error Whisperer"
+  description: "Keep going: solve an exercise after 5 or more failed attempts."
+  rule: { comeback: 5 }
+
+- id: module-first-steps
+  icon: "🌱"
+  title: "First Steps"
+  description: "Complete the module “First Steps”."
+  rule: { module: 01-first-steps }
+
+- id: module-formatting
+  icon: "🖋️"
+  title: "Typographer"
+  description: "Complete the module “Formatting Text”."
+  rule: { module: 02-formatting }
+
+- id: module-structure
+  icon: "🏗️"
+  title: "Architect"
+  description: "Complete the module “Document Structure”."
+  rule: { module: 03-structure }
+
+- id: module-lists
+  icon: "📋"
+  title: "List Maker"
+  description: "Complete the module “Lists”."
+  rule: { module: 04-lists }
+
+- id: module-math
+  icon: "➗"
+  title: "Formula One"
+  description: "Complete the module “Maths”."
+  rule: { module: 05-math }
+
+- id: module-math-advanced
+  icon: "🧮"
+  title: "Equation Master"
+  description: "Complete the module “More Maths”."
+  rule: { module: 06-math-advanced }
+
+- id: module-tables
+  icon: "📊"
+  title: "Table Setter"
+  description: "Complete the module “Tables”."
+  rule: { module: 07-tables }
+
+- id: module-documents
+  icon: "📄"
+  title: "Ready for the Real World"
+  description: "Complete the module “Real Documents”."
+  rule: { module: 08-documents }
+
+- id: practice-easy
+  icon: "🥉"
+  title: "Practice Makes Progress"
+  description: "Solve every easy practice exercise."
+  rule: { practice: 1-easy }
+
+- id: practice-medium
+  icon: "🥈"
+  title: "Getting Serious"
+  description: "Solve every medium practice exercise."
+  rule: { practice: 2-medium }
+
+- id: practice-hard
+  icon: "🥇"
+  title: "Thesis Ready"
+  description: "Solve every hard practice exercise."
+  rule: { practice: 3-hard }
+
+- id: streak-3
+  icon: "📅"
+  title: "Habit Forming"
+  description: "Practice on 3 days in a row."
+  rule: { streak: 3 }
+
+- id: streak-7
+  icon: "🗓️"
+  title: "One Week Strong"
+  description: "Practice on 7 days in a row."
+  rule: { streak: 7 }
+
+- id: xp-500
+  icon: "💎"
+  title: "Collector"
+  description: "Earn 500 XP."
+  rule: { xp: 500 }
+
+- id: night-owl
+  icon: "🦉"
+  title: "Night Owl"
+  description: "Solve an exercise between midnight and 4 a.m."
+  rule: { hour: [0, 4] }
+  secret: true
+
+- id: graduate
+  icon: "🎓"
+  title: "TeXnician"
+  description: "Complete every module of the course."
+  rule: { all-modules: true }

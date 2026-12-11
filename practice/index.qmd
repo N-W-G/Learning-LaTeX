@@ -1,0 +1,9 @@
+---
+title: "Practice"
+subtitle: "Bigger exercises that combine what you have learned – from easy to hard. They give more XP than lesson exercises."
+toc: false
+page-layout: full
+---
+
+::: {#lp-practice}
+:::

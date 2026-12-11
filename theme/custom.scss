@@ -1,0 +1,93 @@
+/*-- scss:defaults --*/
+// Basis: Bootswatch "Morph" (weiches Blaugrau statt Knallweiß), mit dunklerer Schrift für Lesbarkeit
+$primary: #3776ab;
+$link-color: #2b5f8c;
+$body-color: #2b3648;
+$headings-color: #1f2a3c;
+$text-muted: #5f6b80;
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+$navbar-bg: #d9e3f1;
+$navbar-fg: #2b3648;
+$navbar-hl: $primary;
+$sidebar-bg: #d9e3f1;
+$code-color: #24527a;
+$code-bg: #e7eef8;
+$footer-bg: #d9e3f1;
+
+/*-- scss:rules --*/
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+// Farben für lernpfad.css (passend zu Morph)
+:root {
+  --lp-surface: #eef3fa;
+  --lp-soft: #e2e9f4;
+  --lp-border: #c5d3e6;
+  --lp-muted: #5f6b80;
+  --lp-ok-bg: #dcefe0;
+  --lp-shadow: 4px 4px 10px rgba(55, 94, 148, .18), -4px -4px 10px rgba(255, 255, 255, .55);
+  --lp-shadow-in: inset 2px 2px 5px rgba(55, 94, 148, .18), inset -3px -3px 7px rgba(255, 255, 255, .6);
+}
+
+.navbar { border-bottom: 1px solid #c5d3e6; box-shadow: none !important; }
+.navbar-brand .navbar-title { font-weight: 700; letter-spacing: -.01em; }
+.navbar-brand .navbar-title::before { content: "∫ "; }
+
+h1, h2, h3 { letter-spacing: -.015em; }
+h1.title { font-weight: 700; }
+main.content { line-height: 1.65; }
+
+#quarto-sidebar { border-right: 1px solid #c9d6e8; }
+.sidebar-item-section > .sidebar-item-container .sidebar-item-text { font-weight: 600; }
+
+.callout { border-radius: .75rem !important; border-left-width: 4px !important; background: var(--lp-surface); }
+
+// Code-Beispiele: leicht eingelassen
+div.sourceCode, pre.sourceCode { border-radius: .7rem; border: none; background: #e7eef8 !important; box-shadow: var(--lp-shadow-in); }
+pre:not(.sourceCode) { background: #e7eef8; border-radius: .7rem; padding: .6rem .9rem; box-shadow: var(--lp-shadow-in); }
+table { background: var(--lp-surface); border-radius: .6rem; overflow: hidden; }
+
+// Hinweis-Kasten "Try it"
+.try {
+  border: 1px dashed #9fb6d3; border-radius: .75rem; padding: .75rem 1rem; background: var(--lp-surface); margin: 1rem 0;
+  &::before { content: "Try it"; display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: $primary; margin-bottom: .25rem; }
+  :last-child { margin-bottom: 0; }
+}
+
+// Tabellen nicht über die volle (jetzt sehr breite) Spalte ziehen
+main.content table { width: auto; min-width: min(100%, 560px); }
+main.content table td, main.content table th { padding-right: 2rem; }
+
+// Monaco-Editor (py-exercise) an die Morph-Töne anpassen
+.py-exercise-editor .monaco-editor,
+.py-exercise-editor .monaco-editor-background,
+.py-exercise-editor .monaco-editor .margin { background-color: #f5f8fc !important; }
+.py-exercise-editor { border-radius: .6rem; overflow: hidden; box-shadow: var(--lp-shadow-in); }
+
+// Primär-Buttons (Check, Continue) klar als Hauptaktion – Morph macht sie sonst blass
+.btn-primary { background: $primary !important; color: #fff !important; border: none; }
+.btn-primary:hover, .btn-primary:focus { background: darken($primary, 6%) !important; color: #fff !important; }
+
+// Übersichtsseiten (page-layout: full): zentriert, breit, Karten mehrspaltig
+
+@media (min-width: 1400px) {
+  #lp-dashboard .lp-path, #lp-modules .lp-path, #lp-practice .lp-path {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); align-items: start;
+  }
+}
+
+// Seiten ohne Seitenleiste (Startseite, Übersichten): ebenfalls breites Raster
+@media (min-width: 1200px) {
+  #quarto-content.page-layout-full.page-columns {
+    grid-template-columns:
+      [screen-start] 1.5rem
+      [screen-start-inset] minmax(0, 1fr)
+      [page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 2000px)
+      [body-content-end body-end body-end-outset page-end-inset page-end] minmax(0, 1fr)
+      [screen-end-inset] 1.5rem
+      [screen-end];
+  }
+}
+
+// Übersichtsseiten mit Seitenleiste: Abstand, damit der Klapp-Button nichts überdeckt
+body.docked #quarto-content.page-layout-full main.content { padding-left: 2.25rem; padding-right: 2.25rem; }

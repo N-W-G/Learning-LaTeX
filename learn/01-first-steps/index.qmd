@@ -1,0 +1,12 @@
+---
+title: "1 · First Steps"
+short-title: "First Steps"
+icon: "🌱"
+description: "Your first LaTeX document: its structure, paragraphs, comments and special characters."
+toc: false
+---
+
+In this module you write your very first LaTeX documents. You'll learn how a document is built, how LaTeX treats spaces and empty lines, and which characters need special care.
+
+::: {#lp-this-module}
+:::

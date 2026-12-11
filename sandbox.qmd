@@ -1,0 +1,41 @@
+---
+title: "Sandbox"
+subtitle: "Write any document you like. Your text is saved in this browser. Download it as .tex or as a PDF."
+toc: false
+page-layout: full
+---
+
+::: {.latex-sandbox height="640"}
+```latex
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{My First Document}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Hello, \LaTeX! This is my first document.
+
+\section{Some maths}
+The famous formula is $E = mc^2$, and
+\[
+  \sum_{k=1}^{n} k = \frac{n(n+1)}{2}.
+\]
+
+\begin{itemize}
+  \item Live preview on the right updates while you type.
+  \item Press \textbf{Compile PDF} for the real thing.
+\end{itemize}
+
+\end{document}
+```
+:::
+
+::: {.callout-note collapse="true"}
+## Live preview vs. PDF
+The **live preview** is a fast approximation that runs while you type. It understands the most common commands, but not everything (for example tables with `tabular`, `figure`, `\footnote` or TikZ drawings). The **PDF** is made by real pdfLaTeX and supports common packages like `amsmath`, `graphicx`, `hyperref`, `geometry`, `booktabs`, `xcolor` and `tikz`.
+:::

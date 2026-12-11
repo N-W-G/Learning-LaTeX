@@ -1,0 +1,22 @@
+---
+title: "Learn LaTeX, one step at a time"
+subtitle: "Write LaTeX on the left, see the result on the right – with exercises that check your work and progress you can see."
+toc: false
+page-layout: full
+---
+
+::: {#lp-dashboard}
+:::
+
+## How it works
+
+1. **Read a short lesson.** Every lesson explains one idea with small examples.
+2. **Write LaTeX in the editor.** The **live preview** on the right updates while you type.
+3. **Press “▶ Compile PDF”** to typeset your document with real **pdfLaTeX** – the same program professionals use, running right in your browser. The first time it downloads the TeX engine (about 20 MB); after that it's fast.
+4. **Press “Check”.** Stuck? Open a **💡 hint**; the **🔑 solution** unlocks after a few attempts.
+5. **Collect XP and achievements** and keep your streak going. Want to write freely? Use the **[Sandbox](sandbox.qmd)**.
+
+::: {.callout-tip}
+## Why LaTeX?
+LaTeX separates **what** you write from **how it looks**. You describe the structure – a title, a section, a list, a formula – and LaTeX takes care of the typography. That's why it's the standard for theses, papers and anything with maths.
+:::

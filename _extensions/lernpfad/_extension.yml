@@ -1,0 +1,7 @@
+title: Lernpfad
+author: N-W-G
+version: 0.2.0
+quarto-required: ">=1.8.27"
+contributes:
+  filters:
+    - lernpfad.lua

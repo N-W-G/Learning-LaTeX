@@ -1,0 +1,125 @@
+---
+title: "Spaces, Paragraphs and Comments"
+description: "How LaTeX treats spaces, empty lines and the % sign."
+engine: markdown
+---
+
+LaTeX decides the layout for you – including spaces and line breaks. Three rules to remember:
+
+1. **Several spaces count as one.** `Hello      world` looks the same as `Hello world`.
+2. **A single line break counts as a space.** You can write one sentence per line in your source – it will still be one paragraph.
+3. **An empty line starts a new paragraph.**
+
+```latex
+This is the first sentence.
+This sentence is in the same paragraph.
+
+This is a new paragraph.
+```
+
+If you really need a line break *inside* a paragraph (for an address, a poem …), use `\\`:
+
+```latex
+Ada Lovelace\\
+12 Analytical Street\\
+London
+```
+
+::: {.callout-tip}
+Don't use `\\` to separate paragraphs – use an empty line. `\\` is only for the rare cases where a line must end at a specific place.
+:::
+
+## Comments
+
+Everything after a `%` sign is a **comment**: LaTeX ignores it. Comments are great for notes to yourself or for temporarily hiding text.
+
+```latex
+This text appears. % but this note doesn't
+% This whole line is ignored.
+```
+
+In this course, the **body mode** is used from now on: you only write what goes *inside* `\begin{document} … \end{document}`. The rest is added for you.
+
+## Your turn
+
+**Exercise 1:** Split this text into **two paragraphs**: the second paragraph should start with `The second`.
+
+```{latex-exercise}
+#| label: par-two
+#| height: 180
+The first paragraph is about LaTeX. It has two sentences. The second paragraph is about paragraphs.
+## CHECKS ##
+element: p >= 2 || There should be two paragraphs. Separate them with an empty line.
+output: The second paragraph
+not: \\ || Use an empty line, not \\, to start a new paragraph.
+```
+
+::: {.hint}
+Put the cursor before `The second`, and press Enter **twice** so there's an empty line.
+:::
+
+::: {.solution}
+```latex
+The first paragraph is about LaTeX. It has two sentences.
+
+The second paragraph is about paragraphs.
+```
+:::
+
+**Exercise 2:** Write this address with **three lines** in **one paragraph**. Use `\\` at the end of the first two lines.
+
+```
+Grace Hopper
+1 Compiler Road
+Arlington
+```
+
+```{latex-exercise}
+#| label: par-address
+#| height: 180
+Grace Hopper
+1 Compiler Road
+Arlington
+## CHECKS ##
+count: \\ >= 2 || End the first two lines with \\.
+element: p <= 1 || Everything should stay in one paragraph – no empty lines.
+output: Grace Hopper
+```
+
+::: {.hint}
+Add `\\` at the end of the lines `Grace Hopper` and `1 Compiler Road`.
+:::
+
+::: {.solution}
+```latex
+Grace Hopper\\
+1 Compiler Road\\
+Arlington
+```
+:::
+
+**Exercise 3:** The draft below contains a note to yourself. Turn the line `TODO: check the numbers` into a **comment**, so it no longer appears in the output.
+
+```{latex-exercise}
+#| label: par-comment
+#| height: 180
+Our results were excellent.
+TODO: check the numbers
+We will publish them next week.
+## CHECKS ##
+no-output: TODO || The TODO line should not appear in the output.
+output: Our results were excellent.
+output: We will publish them next week. || Only the TODO line should be hidden.
+```
+
+::: {.hint}
+A `%` at the start of a line hides the whole line.
+:::
+
+::: {.solution}
+```latex
+Our results were excellent.
+% TODO: check the numbers
+We will publish them next week.
+```
+:::

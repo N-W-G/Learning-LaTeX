@@ -1,0 +1,89 @@
+---
+title: "Special Characters"
+description: "Characters with a special meaning, quotes and dashes."
+engine: markdown
+---
+
+Some characters have a special meaning in LaTeX, so you can't just type them. To print them, put a backslash in front:
+
+| You want | Write | Why it's special |
+|---|---|---|
+| % | `\%` | starts a comment |
+| & | `\&` | separates table columns |
+| $ | `\$` | starts and ends maths |
+| # | `\#` | used in command definitions |
+| _ | `\_` | subscript in maths |
+| { } | `\{ \}` | group things |
+| \\ | `\textbackslash` | starts commands |
+| ~ | `\textasciitilde` | a non-breaking space |
+
+## Quotes
+
+LaTeX uses separate characters for opening and closing quotes. Write two **backticks** to open and two **apostrophes** to close:
+
+```latex
+``Hello,'' she said.     % gives: “Hello,” she said.
+```
+
+Using `"` on your keyboard gives straight quotes, which look wrong in print.
+
+## Dashes
+
+LaTeX knows three dashes:
+
+| Write | Result | Use for |
+|---|---|---|
+| `-` | - | hyphen: *well-known* |
+| `--` | – | ranges: *pages 10–20* |
+| `---` | — | a dash in a sentence — like this |
+
+`\ldots` gives a proper ellipsis … and `\LaTeX` prints the logo.
+
+## Your turn
+
+**Exercise 1:** Make the sentence appear exactly as `Save 20% & pay only 5$ – offer #1!` (The dash is an en-dash `--`.)
+
+```{latex-exercise}
+#| label: special-offer
+#| height: 160
+Save 20% & pay only 5$ - offer #1!
+## CHECKS ##
+has: \% || Write the percent sign as \%.
+has: \& || Write the ampersand as \&.
+has: \$ || Write the dollar sign as \$.
+has: \# || Write the hash sign as \#.
+output: Save 20% & pay only 5$ – offer #1!
+```
+
+::: {.hint}
+Put a backslash in front of `%`, `&`, `$` and `#`. For the dash, write `--`.
+:::
+
+::: {.solution}
+```latex
+Save 20\% \& pay only 5\$ -- offer \#1!
+```
+:::
+
+**Exercise 2:** Fix the quotes and the dash in this sentence so it looks like this:
+
+> “The years 1990–2000”, he wrote, “were the best.”
+
+```{latex-exercise}
+#| label: special-quotes
+#| height: 160
+"The years 1990-2000", he wrote, "were the best."
+## CHECKS ##
+not: " || Don't use the straight " character – use `` and '' instead.
+output: “The years 1990–2000”, he wrote, “were the best.”
+```
+
+::: {.hint}
+Opening quotes are two backticks ``` `` ```, closing quotes two apostrophes `''`. The year range needs `--`.
+:::
+
+::: {.solution}
+```latex
+``The years 1990--2000'', he wrote, ``were the best.''
+```
+:::

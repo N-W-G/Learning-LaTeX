@@ -1,0 +1,12 @@
+---
+title: "Easy"
+short-title: "Easy"
+icon: "🥉"
+description: "Short exercises using one or two ideas from the course."
+toc: false
+---
+
+Short exercises using one or two ideas from the course.
+
+::: {#lp-this-module}
+:::

@@ -1,0 +1,25 @@
+---
+title: "Your progress"
+toc: false
+page-layout: full
+---
+
+::: {#lp-stats}
+:::
+
+## Activity
+
+::: {#lp-heatmap}
+:::
+
+## Achievements
+
+::: {#lp-achievements}
+:::
+
+## Your data
+
+Your progress is stored **only in this browser** (in `localStorage`). Nobody else sees it, and there's no account. To move it to another device or browser, export it here and import the file there. Importing merges the two: exercises you solved on either device count as solved.
+
+::: {#lp-data}
+:::

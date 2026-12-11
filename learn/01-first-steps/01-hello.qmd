@@ -1,0 +1,118 @@
+---
+title: "Hello, LaTeX!"
+description: "What LaTeX is and how a document is built."
+engine: markdown
+---
+
+In a word processor you format text by clicking buttons: *make this bold, make that bigger*. In **LaTeX** you write plain text and add **commands** that describe what each part *is* – a title, a section, a list, a formula. LaTeX then **typesets** it into a beautiful PDF.
+
+Every LaTeX document has the same skeleton:
+
+```latex
+\documentclass{article}
+
+\begin{document}
+Hello, World!
+\end{document}
+```
+
+- `\documentclass{article}` says what kind of document this is. `article` is the most common class for short documents. Others are `report`, `book` and `beamer` (slides).
+- Everything between `\begin{document}` and `\end{document}` is the **content** that appears on the page.
+- The part *before* `\begin{document}` is called the **preamble**. That's where settings and extra packages go – more about that later.
+
+Commands start with a **backslash** `\`. Many take an **argument** in curly braces: `\documentclass{article}`.
+
+## Your turn
+
+The editor is on the left, the **live preview** on the right. It updates while you type.
+
+**Exercise 1:** Change the text in the document to `Hello, LaTeX!`
+
+```{latex-exercise}
+#| label: hello-latex
+#| mode: document
+#| height: 200
+\documentclass{article}
+
+\begin{document}
+Hello, World!
+\end{document}
+## CHECKS ##
+output: Hello, LaTeX! || The page should say exactly: Hello, LaTeX!
+no-output: World || The word “World” should be gone.
+has: \begin{document} || Keep \begin{document} – without it LaTeX doesn't know where the content starts.
+has: \end{document} || Keep \end{document} at the very end.
+```
+
+::: {.hint}
+Only change the line between `\begin{document}` and `\end{document}`.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+
+\begin{document}
+Hello, LaTeX!
+\end{document}
+```
+:::
+
+**Exercise 2: Your first real PDF.** The live preview is a quick approximation. Now let real **pdfLaTeX** typeset the document: press **▶ Compile PDF**, look at the result, then press **Check**. (The very first time, the TeX engine is downloaded – that takes a few seconds.)
+
+```{latex-exercise}
+#| label: first-pdf
+#| mode: document
+#| height: 200
+\documentclass{article}
+
+\begin{document}
+This is my very first PDF made with \LaTeX.
+\end{document}
+## CHECKS ##
+compiles || Your document should compile without errors.
+has: \LaTeX || Keep the \LaTeX command – it prints the LaTeX logo.
+```
+
+::: {.hint}
+You don't need to change anything. Just press **▶ Compile PDF** and then **Check**.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+
+\begin{document}
+This is my very first PDF made with \LaTeX.
+\end{document}
+```
+:::
+
+**Exercise 3:** Something is missing in this document, so it can't be typeset. Fix it so that the preview shows `My document works!`
+
+```{latex-exercise}
+#| label: hello-fix-skeleton
+#| mode: document
+#| height: 200
+\documentclass{article}
+
+My document works!
+\end{document}
+## CHECKS ##
+has: \begin{document} || The content must start with \begin{document}.
+output: My document works!
+```
+
+::: {.hint}
+Every `\end{…}` needs a matching `\begin{…}`.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+
+\begin{document}
+My document works!
+\end{document}
+```
+:::

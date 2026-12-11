@@ -1,0 +1,12 @@
+---
+title: "Hard"
+short-title: "Hard"
+icon: "🥇"
+description: "Complete documents – like the ones you will write for real."
+toc: false
+---
+
+Complete documents – like the ones you will write for real.
+
+::: {#lp-this-module}
+:::

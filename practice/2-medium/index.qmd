@@ -1,0 +1,12 @@
+---
+title: "Medium"
+short-title: "Medium"
+icon: "🥈"
+description: "Combine several ideas into a small document."
+toc: false
+---
+
+Combine several ideas into a small document.
+
+::: {#lp-this-module}
+:::

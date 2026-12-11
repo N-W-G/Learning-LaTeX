@@ -1,0 +1,224 @@
+/* lernpfad.css – Fortschritt, Karten, Hinweise. Farben über CSS-Variablen (siehe theme/custom.scss). */
+:where(:root) {   /* :where = Spezifität 0 -> das Theme (custom.scss) darf überschreiben */
+  --lp-accent: #3776ab;
+  --lp-accent-2: #ffd43b;
+  --lp-ok: #2e7d32;
+  --lp-ok-bg: #e8f5e9;
+  --lp-border: #e3e7ee;
+  --lp-muted: #6b7280;
+  --lp-surface: #ffffff;
+  --lp-soft: #f6f8fb;
+  --lp-radius: 12px;
+  --lp-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  --lp-shadow-in: none;
+}
+
+.lp-muted { color: var(--lp-muted); font-size: .875rem; }
+
+/* ---------- Aufräumen: Elemente der CTM-Extension, die wir nicht brauchen ---------- */
+.py-download-footer,
+.py-exercise-copy { display: none !important; }
+
+/* Statuszeile "Python ready." und Speicher-/Einstellungs-Leiste der CTM-Extension: dezent */
+#title-block-header { position: relative; }
+.ctm-python-status { font-size: .8rem; color: var(--lp-muted); margin: .25rem 0 0; }
+.ctm-python-status > span::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: #9ccc65; margin-right: .4rem; vertical-align: middle; }
+.ctm-settings-toolbar { font-size: .8rem; opacity: .65; transition: opacity .2s; }
+.ctm-settings-toolbar:hover, .ctm-settings-toolbar:focus-within { opacity: 1; }
+
+/* ---------- Aufgaben-Karte ---------- */
+.py-exercise-cell {
+  border: 1px solid var(--lp-border) !important;
+  border-left: 1px solid var(--lp-border) !important;
+  border-radius: var(--lp-radius) !important;
+  background: var(--lp-surface) !important;
+  box-shadow: var(--lp-shadow);
+  transition: border-color .3s, box-shadow .3s;
+}
+.py-exercise-cell.lp-solved { border-color: #a5d6a7 !important; box-shadow: 0 0 0 3px var(--lp-ok-bg); }
+.lp-ex-meta { margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; }
+.lp-ex-xp { color: var(--lp-muted); font-size: .8rem; white-space: nowrap; }
+
+.lp-badge {
+  display: inline-block; padding: .1rem .55rem; border-radius: 999px;
+  background: var(--lp-soft); color: var(--lp-muted); font-size: .75rem; font-weight: 500;
+  border: 1px solid var(--lp-border);
+}
+.lp-badge-ok, .lp-badge-done { background: var(--lp-ok-bg); color: var(--lp-ok); border-color: #c8e6c9; }
+.lp-badge-progress { background: #fff8e1; color: #8a6d00; border-color: #ffe082; }
+
+/* ---------- Hinweise & Lösung ---------- */
+.lp-help { display: none; }
+.lp-help.lp-open {
+  display: block; margin: .5rem 0 1rem; padding: .8rem 1rem;
+  border-radius: var(--lp-radius); background: var(--lp-soft); border: 1px solid var(--lp-border);
+  animation: lp-fade .25s ease;
+}
+.lp-solution.lp-open { background: #f4efdc; border-color: #e2d39a; }
+.lp-help-label { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--lp-muted); margin-bottom: .3rem; }
+.lp-help > :last-child { margin-bottom: 0; }
+.lp-helpbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .5rem 0 1.75rem; }
+.lp-help-panels:has(.lp-open) { margin-top: -1.25rem; margin-bottom: 1.75rem; }
+.lp-help-btn {
+  border: 1px solid var(--lp-border); background: var(--lp-surface); color: inherit;
+  border-radius: 999px; padding: .2rem .75rem; font-size: .85rem; cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.lp-help-btn:hover:not(:disabled) { border-color: var(--lp-accent); background: var(--lp-soft); }
+.lp-help-btn:disabled { opacity: .45; cursor: not-allowed; }
+.lp-help-btn.lp-used { opacity: .6; cursor: default; }
+
+/* ---------- Lektions-Kopf & -Abschluss ---------- */
+.lp-lesson-strip {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  margin-top: .5rem; padding: .45rem .8rem; border-radius: var(--lp-radius);
+  background: var(--lp-soft); font-size: .85rem; color: var(--lp-muted);
+}
+.lp-dots { display: inline-flex; gap: .3rem; }
+.lp-dot { width: .7rem; height: .7rem; border-radius: 50%; background: var(--lp-border); transition: background .3s, transform .3s; }
+.lp-dot-ok { background: var(--lp-ok); transform: scale(1.1); }
+
+.lp-lesson-done {
+  display: flex; align-items: center; gap: 1rem; margin: 2rem 0 1rem; padding: 1rem 1.25rem;
+  border-radius: var(--lp-radius); background: var(--lp-ok-bg); border: 1px solid #c8e6c9; color: #1b5e20;
+  animation: lp-fade .4s ease;
+}
+.lp-lesson-done-icon { font-size: 2rem; }
+
+/* ---------- Navbar ---------- */
+.lp-navstats { display: flex !important; align-items: center; gap: .8rem; font-size: .9rem; }
+.lp-nav-item { white-space: nowrap; }
+.lp-nav-progress { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, .12); overflow: hidden; }
+.lp-nav-progress > span { background: var(--lp-accent) !important; }
+.lp-nav-progress > span { display: block; height: 100%; background: var(--lp-accent-2); }
+
+/* ---------- Sidebar ---------- */
+#quarto-sidebar .sidebar-item-text, #quarto-sidebar .sidebar-link { position: relative; }
+.lp-side-mark { margin-left: auto; padding-left: .5rem; font-size: .75rem; color: var(--lp-muted); white-space: nowrap; }
+#quarto-sidebar a.sidebar-link:has(.lp-side-mark) { display: flex; align-items: center; }
+.lp-side-done { color: var(--lp-ok); font-weight: 700; }
+.lp-side-bar { display: inline-block; width: 36px; height: 4px; padding: 0; border-radius: 2px; background: var(--lp-border); overflow: hidden; margin-left: auto; }
+.lp-side-bar > span { display: block; height: 100%; background: var(--lp-ok); }
+
+/* ---------- Übersicht: Hero ---------- */
+.lp-hero {
+  display: flex; gap: 2rem; align-items: center; flex-wrap: wrap;
+  padding: 1.5rem; margin: 1rem 0 2rem; border-radius: 16px;
+  background: var(--lp-surface); border: 1px solid var(--lp-border); box-shadow: var(--lp-shadow);
+}
+.lp-hero-main { flex: 1 1 300px; display: flex; flex-direction: column; gap: 1rem; }
+.lp-ring-bg { fill: none; stroke: var(--lp-border); stroke-width: 10; }
+.lp-ring-fg { fill: none; stroke: var(--lp-accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset .8s ease; }
+.lp-ring text { font-size: 1.4rem; font-weight: 700; fill: currentColor; }
+.lp-rank-name { font-weight: 700; font-size: 1.25rem; }
+.lp-bar { height: 8px; border-radius: 4px; background: var(--lp-border); overflow: hidden; margin: .35rem 0; }
+.lp-bar > span { display: block; height: 100%; background: linear-gradient(90deg, var(--lp-accent), #5a9bd4); border-radius: 4px; transition: width .6s ease; }
+.lp-hero-tiles { display: flex; gap: .75rem; flex-wrap: wrap; }
+.lp-tile { flex: 1 1 110px; padding: .6rem .8rem; border-radius: 10px; background: var(--lp-soft); box-shadow: var(--lp-shadow-in); }
+.lp-tile b { display: block; font-size: 1.15rem; }
+.lp-tile span { font-size: .8rem; color: var(--lp-muted); }
+.lp-continue { align-self: flex-start; border-radius: 999px; padding: .5rem 1.2rem; }
+.lp-continue span { opacity: .8; font-weight: 400; }
+.lp-alldone { font-weight: 600; }
+
+/* ---------- Übersicht: Modul-Pfad ---------- */
+.lp-path { display: flex; flex-direction: column; gap: 1rem; position: relative; margin-bottom: 2.5rem; }
+.lp-card {
+  border: 1px solid var(--lp-border); border-radius: var(--lp-radius); padding: 1rem 1.1rem .8rem;
+  background: var(--lp-surface); transition: box-shadow .2s, transform .2s;
+}
+.lp-card { box-shadow: var(--lp-shadow); }
+.lp-card:hover { transform: translateY(-1px); }
+.lp-card-done { border-color: #c8e6c9; }
+.lp-card-main { display: flex; gap: 1rem; align-items: center; color: inherit !important; text-decoration: none !important; }
+.lp-card-icon { font-size: 1.9rem; width: 3rem; height: 3rem; display: grid; place-items: center; border-radius: 12px; background: var(--lp-soft); flex: none; }
+.lp-card-body { flex: 1; }
+.lp-card-title { font-weight: 600; font-size: 1.05rem; }
+.lp-card-foot { margin-top: .1rem; }
+.lp-card-lessons { margin: .75rem 0 0; padding-left: 1.4rem; font-size: .92rem; }
+.lp-card-lessons li { padding: .15rem 0; }
+.lp-card-lessons li > span { float: right; color: var(--lp-muted); font-size: .8rem; }
+.lp-card-lessons li.lp-l-done::marker { content: "✓  "; color: var(--lp-ok); }
+.lp-card-lessons li.lp-l-done > span { color: var(--lp-ok); }
+
+/* ---------- Fortschrittsseite ---------- */
+.lp-ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .75rem; }
+.lp-ach { display: flex; gap: .8rem; align-items: flex-start; padding: .8rem; border-radius: var(--lp-radius); border: 1px dashed var(--lp-border); opacity: .55; filter: grayscale(1); }
+.lp-ach-got { opacity: 1; filter: none; border-style: solid; background: #f4efdc; border-color: #e2d39a; box-shadow: var(--lp-shadow); }
+.lp-ach-icon { font-size: 1.8rem; line-height: 1; }
+.lp-ach-title { font-weight: 600; }
+.lp-ach-date { font-size: .75rem; color: #8a6d00; margin-top: .2rem; }
+
+.lp-heat-grid { display: flex; gap: 3px; overflow-x: auto; padding-bottom: .25rem; }
+.lp-heat-col { display: flex; flex-direction: column; gap: 3px; }
+.lp-heat { display: inline-block; width: 13px; height: 13px; border-radius: 3px; background: var(--lp-soft); box-shadow: var(--lp-shadow-in); }
+.lp-heat-1 { background: #c6dbef; } .lp-heat-2 { background: #6baed6; } .lp-heat-3 { background: #2171b5; }
+.lp-heat-x { background: transparent; }
+.lp-heat-legend { display: flex; align-items: center; gap: 3px; margin-top: .4rem; }
+
+#lp-data { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ---------- Toasts & Konfetti ---------- */
+.lp-toasts { position: fixed; right: 1.25rem; bottom: 1.25rem; display: flex; flex-direction: column; gap: .5rem; z-index: 2000; }
+.lp-toast {
+  min-width: 220px; padding: .7rem 1rem; border-radius: 12px; background: #1f2937; color: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .2); display: flex; flex-direction: column; animation: lp-in .3s ease;
+}
+.lp-toast span { font-size: .8rem; opacity: .8; }
+.lp-toast-achievement { background: linear-gradient(135deg, #3776ab, #24527a); }
+.lp-toast-achievement span { color: var(--lp-accent-2); opacity: 1; }
+.lp-toast-xp strong { color: var(--lp-accent-2); }
+.lp-toast-error { background: #b3261e; }
+.lp-toast-out { opacity: 0; transform: translateY(8px); transition: all .4s; }
+.lp-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 1999; }
+
+@keyframes lp-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes lp-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---------- Breites Layout + einklappbare Seitenleisten (ab 1200px) ----------
+   Ersetzt Quartos festes Raster. Spaltenbreiten über Variablen; lernpfad.js setzt
+   body.lp-hide-sidebar / body.lp-hide-toc. Die Spaltennamen entsprechen Quartos. */
+@media (min-width: 1200px) {
+  body.docked {
+    --lp-sb: 290px;
+    --lp-toc: 250px;
+    --lp-max: 1700px;
+  }
+  body.docked.lp-hide-sidebar { --lp-sb: 0px; }
+  body.docked.lp-hide-toc, body.docked.lp-no-toc { --lp-toc: 0px; }
+  body.docked .page-columns,
+  body.docked.slimcontent .page-columns,
+  body.docked.fullcontent .page-columns {
+    grid-template-columns:
+      [screen-start] var(--lp-sb)
+      [screen-start-inset page-start page-start-inset body-start-outset body-start] minmax(1.5rem, 1fr)
+      [body-content-start] minmax(0, var(--lp-max))
+      [body-content-end] minmax(1.5rem, 1fr)
+      [body-end body-end-outset] var(--lp-toc)
+      [page-end-inset page-end screen-end-inset] 0
+      [screen-end];
+    transition: grid-template-columns .25s ease;
+  }
+  body.docked.lp-hide-sidebar, body.docked.lp-hide-toc { --lp-max: 1950px; }
+  body.docked.lp-hide-sidebar.lp-hide-toc { --lp-max: 2200px; }
+  body.lp-hide-sidebar #quarto-sidebar { display: none !important; }
+  body.lp-hide-toc #quarto-margin-sidebar { display: none !important; }
+  body.docked { overflow-x: hidden; }
+  #quarto-margin-sidebar { padding-left: .75rem; }
+}
+/* Schrift wächst auf sehr breiten Bildschirmen leicht mit */
+@media (min-width: 2000px) { html { font-size: 17.5px; } }
+@media (min-width: 2600px) { html { font-size: 19px; } }
+
+.lp-toggle {
+  position: fixed; top: 50%; z-index: 1030; transform: translateY(-50%);
+  width: 22px; height: 64px; border: 1px solid var(--lp-border); background: var(--lp-surface);
+  color: var(--lp-muted); display: none; align-items: center; justify-content: center;
+  font-size: .8rem; cursor: pointer; box-shadow: var(--lp-shadow); padding: 0;
+  transition: left .25s ease, right .25s ease, color .15s;
+}
+.lp-toggle:hover { color: var(--lp-accent); }
+.lp-toggle-left { left: calc(var(--lp-sb) - 1px); border-radius: 0 10px 10px 0; border-left: none; }
+.lp-toggle-right { right: calc(var(--lp-toc) - 1px); border-radius: 10px 0 0 10px; border-right: none; }
+@media (min-width: 1200px) { body.docked .lp-toggle { display: flex; } }
