@@ -1,0 +1,92 @@
+---
+title: "Environments and Alignment"
+description: "center, flushleft, flushright and the idea of environments."
+engine: markdown
+---
+
+By default LaTeX **justifies** paragraphs: both edges are straight. To align text differently, you use an **environment**. An environment starts with `\begin{name}` and ends with `\end{name}` – you already know one: `document`.
+
+```latex
+\begin{center}
+  This text is centred.
+\end{center}
+
+\begin{flushright}
+  This text is aligned right.
+\end{flushright}
+
+\begin{flushleft}
+  This text is aligned left (ragged right).
+\end{flushleft}
+```
+
+Environments can contain several paragraphs, and they can be nested. The indentation inside is only for readability – LaTeX ignores it.
+
+::: {.callout-note}
+Every `\begin{…}` needs a matching `\end{…}` with the **same name**. A mismatch is one of the most common LaTeX errors.
+:::
+
+## Your turn
+
+**Exercise 1:** Centre the title line `Chapter One`. The paragraph below it should stay normal.
+
+```{latex-exercise}
+#| label: align-center
+#| height: 200
+Chapter One
+
+It was a bright cold day in April.
+## CHECKS ##
+regex: \\begin\{center\}\s*Chapter One\s*\\end\{center\} || Put only the line Chapter One inside \begin{center} … \end{center}.
+output: It was a bright cold day in April.
+```
+
+::: {.hint}
+```latex
+\begin{center}
+Chapter One
+\end{center}
+```
+:::
+
+::: {.solution}
+```latex
+\begin{center}
+Chapter One
+\end{center}
+
+It was a bright cold day in April.
+```
+:::
+
+**Exercise 2:** A letter: put the place and date `Berlin, 1 May 2026` on the **right**, keep the greeting normal. Then make the whole thing **compile** with real pdfLaTeX.
+
+```{latex-exercise}
+#| label: align-letter
+#| height: 220
+Berlin, 1 May 2026
+
+Dear Ada,
+
+thank you for your letter.
+## CHECKS ##
+regex: \\begin\{flushright\}\s*Berlin, 1 May 2026\s*\\end\{flushright\} || Put the date line inside a flushright environment.
+output: Dear Ada,
+compiles
+```
+
+::: {.hint}
+Use `\begin{flushright}` … `\end{flushright}` around the first line, then press **▶ Compile PDF** and **Check**.
+:::
+
+::: {.solution}
+```latex
+\begin{flushright}
+Berlin, 1 May 2026
+\end{flushright}
+
+Dear Ada,
+
+thank you for your letter.
+```
+:::

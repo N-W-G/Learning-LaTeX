@@ -1,0 +1,101 @@
+---
+title: "Table of Contents and References"
+description: "\\tableofcontents, \\label and \\ref."
+engine: markdown
+---
+
+## Table of contents
+
+One command creates a complete table of contents from all your sections:
+
+```latex
+\tableofcontents
+```
+
+::: {.callout-note}
+In a real PDF, LaTeX needs **two runs** to fill in the table of contents: the first run collects the headings, the second prints them. Editors like Overleaf do this for you automatically.
+:::
+
+## Cross-references
+
+Never type a section number like “see Section 2” by hand – if you add a section, it's wrong. Instead, give the section a **label** and **reference** it:
+
+```latex
+\section{Results}\label{sec:results}
+...
+As shown in Section~\ref{sec:results}, ...
+```
+
+- `\label{name}` marks the place. A prefix like `sec:`, `fig:` or `eq:` keeps labels organised.
+- `\ref{name}` prints the number. `~` is a **non-breaking space**, so “Section” and its number never end up on different lines.
+
+## Your turn
+
+**Exercise 1:** Add a table of contents at the beginning of this document.
+
+```{latex-exercise}
+#| label: toc-basic
+#| height: 240
+\section{Getting Started}
+Install nothing – use your browser.
+
+\section{Next Steps}
+Write your first document.
+## CHECKS ##
+has: \tableofcontents
+regex: \\tableofcontents[\s\S]*\\section || The table of contents should come before the first section.
+output: Contents
+```
+
+::: {.hint}
+Put `\tableofcontents` on the first line.
+:::
+
+::: {.solution}
+```latex
+\tableofcontents
+
+\section{Getting Started}
+Install nothing – use your browser.
+
+\section{Next Steps}
+Write your first document.
+```
+:::
+
+**Exercise 2:** The text refers to the methods section with a hard-coded number. Give the section `Methods` the label `sec:methods` and replace the `2` in the last sentence with a reference (use `~` before it).
+
+```{latex-exercise}
+#| label: ref-basic
+#| height: 260
+\section{Introduction}
+We study typesetting.
+
+\section{Methods}
+We used LaTeX.
+
+\section{Discussion}
+The methods in Section 2 worked well.
+## CHECKS ##
+regex: \\section\{\s*Methods\s*\}\s*\\label\{sec:methods\} || Put \label{sec:methods} right after \section{Methods}.
+regex: Section~\\ref\{sec:methods\} || Write Section~\ref{sec:methods} instead of Section 2.
+not: Section 2 || Remove the hard-coded number.
+output: The methods in Section 2 worked well. || After your change, the reference should still print the number 2.
+```
+
+::: {.hint}
+`\section{Methods}\label{sec:methods}` – then `Section~\ref{sec:methods}`.
+:::
+
+::: {.solution}
+```latex
+\section{Introduction}
+We study typesetting.
+
+\section{Methods}\label{sec:methods}
+We used LaTeX.
+
+\section{Discussion}
+The methods in Section~\ref{sec:methods} worked well.
+```
+:::

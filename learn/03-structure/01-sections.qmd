@@ -1,0 +1,100 @@
+---
+title: "Sections"
+description: "\\section, \\subsection, \\subsubsection and unnumbered sections."
+engine: markdown
+---
+
+Headings are created with sectioning commands. LaTeX numbers them automatically:
+
+```latex
+\section{Introduction}
+Some text.
+
+\subsection{Motivation}
+More text.
+
+\subsubsection{A detail}
+Even more text.
+
+\section{Results}
+```
+
+gives **1 Introduction**, **1.1 Motivation**, **1.1.1 A detail**, **2 Results**. Add a section in the middle and all numbers update by themselves.
+
+A star makes a section **unnumbered**: `\section*{Acknowledgements}`.
+
+| Level | Command | Available in |
+|---|---|---|
+| 0 | `\chapter{…}` | `report`, `book` only |
+| 1 | `\section{…}` | all classes |
+| 2 | `\subsection{…}` | all classes |
+| 3 | `\subsubsection{…}` | all classes |
+| 4 | `\paragraph{…}` | all classes (a run-in heading) |
+
+## Your turn
+
+**Exercise 1:** Turn this text into a structured document: `Introduction` and `Conclusion` should be **sections**, `Background` a **subsection** of the introduction.
+
+```{latex-exercise}
+#| label: sec-basic
+#| height: 260
+Introduction
+LaTeX is a typesetting system.
+
+Background
+It was created by Leslie Lamport.
+
+Conclusion
+Everybody should learn it.
+## CHECKS ##
+regex: \\section\{\s*Introduction\s*\} || Make Introduction a \section.
+regex: \\subsection\{\s*Background\s*\} || Make Background a \subsection.
+regex: \\section\{\s*Conclusion\s*\} || Make Conclusion a \section.
+output: 1.1 Background || Background should be numbered 1.1 – is it a subsection after the first section?
+output: 2 Conclusion
+```
+
+::: {.hint}
+Replace the line `Introduction` with `\section{Introduction}` – and so on for the other headings.
+:::
+
+::: {.solution}
+```latex
+\section{Introduction}
+LaTeX is a typesetting system.
+
+\subsection{Background}
+It was created by Leslie Lamport.
+
+\section{Conclusion}
+Everybody should learn it.
+```
+:::
+
+**Exercise 2:** Add an **unnumbered** section `Acknowledgements` at the end, with the text `Thanks to everyone.`
+
+```{latex-exercise}
+#| label: sec-star
+#| height: 220
+\section{Results}
+Everything worked.
+
+## CHECKS ##
+regex: \\section\*\{\s*Acknowledgements\s*\} || Use \section*{Acknowledgements} – with a star.
+output: Thanks to everyone.
+no-output: 2 Acknowledgements || The new section must not get a number.
+```
+
+::: {.hint}
+The star goes between the command name and the brace: `\section*{…}`.
+:::
+
+::: {.solution}
+```latex
+\section{Results}
+Everything worked.
+
+\section*{Acknowledgements}
+Thanks to everyone.
+```
+:::

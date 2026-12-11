@@ -1,0 +1,77 @@
+---
+title: "Font Sizes and Groups"
+description: "Size switches like \\large and why curly braces matter."
+engine: markdown
+---
+
+Font sizes work a little differently from `\textbf`: they are **switches**. A switch changes everything that comes **after** it:
+
+```latex
+Normal text. \large Everything from here on is large.
+```
+
+To limit a switch to a few words, put it inside a **group** – a pair of curly braces:
+
+```latex
+Normal text, {\large large text,} and normal again.
+```
+
+From smallest to largest:
+
+`\tiny` · `\scriptsize` · `\footnotesize` · `\small` · `\normalsize` · `\large` · `\Large` · `\LARGE` · `\huge` · `\Huge`
+
+::: {.callout-tip}
+In real documents you rarely need these: headings and titles get their sizes automatically. Use them for special things like a title page or a poster.
+:::
+
+There are also switch versions of the font styles: `{\bfseries bold}`, `{\itshape italic}`, `{\ttfamily typewriter}`. The command versions (`\textbf{…}`) are usually easier to read.
+
+## Your turn
+
+**Exercise 1:** Make only the word `BIG` appear `\Large`. The rest of the sentence must stay normal, so use a group.
+
+```{latex-exercise}
+#| label: size-group
+#| height: 160
+This word is BIG and this one is not.
+## CHECKS ##
+regex: \{\s*\\Large\s+BIG\s*\} || Write {\Large BIG} – the braces limit the size change.
+output: This word is BIG and this one is not.
+```
+
+::: {.hint}
+`{\Large BIG}` – the opening brace goes *before* the switch.
+:::
+
+::: {.solution}
+```latex
+This word is {\Large BIG} and this one is not.
+```
+:::
+
+**Exercise 2:** Write the line `Small print` in `\small` and the line `Huge news` in `\huge` – each one in its own group.
+
+```{latex-exercise}
+#| label: size-two
+#| height: 180
+Small print
+
+Huge news
+## CHECKS ##
+regex: \{\s*\\small\s+Small print\s*\} || Put \small and the words Small print inside a group: {\small ...}
+regex: \{\s*\\huge\s+Huge news\s*\} || Put \huge and the words Huge news inside a group: {\huge ...}
+output: Small print
+output: Huge news
+```
+
+::: {.hint}
+Two groups: `{\small Small print}` and `{\huge Huge news}`.
+:::
+
+::: {.solution}
+```latex
+{\small Small print}
+
+{\huge Huge news}
+```
+:::

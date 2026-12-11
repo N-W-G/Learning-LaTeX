@@ -1,0 +1,12 @@
+---
+title: "4 · Lists"
+short-title: "Lists"
+icon: "📋"
+description: "Bullet lists, numbered lists, nested lists and description lists."
+toc: false
+---
+
+Lists are everywhere: steps of a recipe, bullet points on a slide, definitions in a glossary. LaTeX has three list environments – and they can be nested.
+
+::: {#lp-this-module}
+:::

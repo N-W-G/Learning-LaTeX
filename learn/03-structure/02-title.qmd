@@ -1,0 +1,111 @@
+---
+title: "Title, Author and Date"
+description: "Making a title with \\title, \\author, \\date and \\maketitle."
+engine: markdown
+---
+
+A title block needs two steps:
+
+1. In the **preamble** (before `\begin{document}`), say *what* the title is:
+   ```latex
+   \title{My Report}
+   \author{Ada Lovelace}
+   \date{May 2026}      % or \today for today's date
+   ```
+2. In the **document**, say *where* it should be printed: `\maketitle`.
+
+```latex
+\documentclass{article}
+\title{My Report}
+\author{Ada Lovelace}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+...
+\end{document}
+```
+
+Several authors are separated with `\and`: `\author{Ada Lovelace \and Alan Turing}`.
+
+From now on you'll sometimes see **document mode** again, where you edit the whole file including the preamble.
+
+## Your turn
+
+**Exercise 1:** Give this document the title `On Typesetting`, the author `Donald Knuth` and the date `1978`. Then print the title with `\maketitle`.
+
+```{latex-exercise}
+#| label: title-basic
+#| mode: document
+#| height: 280
+\documentclass{article}
+
+\begin{document}
+
+\section{Introduction}
+Beautiful books need beautiful typesetting.
+\end{document}
+## CHECKS ##
+regex: \\title\{\s*On Typesetting\s*\} || Add \title{On Typesetting} to the preamble.
+regex: \\author\{\s*Donald Knuth\s*\} || Add \author{Donald Knuth}.
+regex: \\date\{\s*1978\s*\} || Add \date{1978}.
+has: \maketitle || Print the title with \maketitle after \begin{document}.
+output: On Typesetting
+output: Donald Knuth
+```
+
+::: {.hint}
+`\title`, `\author` and `\date` go **before** `\begin{document}`; `\maketitle` goes right **after** it.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\title{On Typesetting}
+\author{Donald Knuth}
+\date{1978}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Beautiful books need beautiful typesetting.
+\end{document}
+```
+:::
+
+**Exercise 2:** The document should list **two authors**: `Ada Lovelace` and `Charles Babbage`. Fix the `\author` line and compile the PDF to see how LaTeX places them side by side.
+
+```{latex-exercise}
+#| label: title-two-authors
+#| mode: document
+#| height: 240
+\documentclass{article}
+\title{The Analytical Engine}
+\author{Ada Lovelace}
+
+\begin{document}
+\maketitle
+\end{document}
+## CHECKS ##
+regex: \\author\{\s*Ada Lovelace\s*\\and\s*Charles Babbage\s*\} || Write \author{Ada Lovelace \and Charles Babbage}.
+compiles
+```
+
+::: {.hint}
+Separate the two names with `\and` inside the same `\author{…}`.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\title{The Analytical Engine}
+\author{Ada Lovelace \and Charles Babbage}
+
+\begin{document}
+\maketitle
+\end{document}
+```
+:::

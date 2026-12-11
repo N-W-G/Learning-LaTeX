@@ -1,0 +1,12 @@
+---
+title: "3 · Document Structure"
+short-title: "Document Structure"
+icon: "🏗️"
+description: "Sections, a title with \\maketitle, a table of contents and cross-references."
+toc: false
+---
+
+Real documents have a structure: a title, sections, subsections. In LaTeX you only mark *where* a section starts – the numbering, sizes, spacing and even the table of contents happen automatically.
+
+::: {#lp-this-module}
+:::

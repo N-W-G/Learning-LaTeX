@@ -1,0 +1,98 @@
+---
+title: "Bold, Italic and Emphasis"
+description: "\\textbf, \\textit, \\emph, \\underline and \\texttt."
+engine: markdown
+---
+
+These commands change the style of the text in their argument:
+
+| Command | Result | Typical use |
+|---|---|---|
+| `\textbf{bold}` | **bold** | strong highlights, labels |
+| `\textit{italic}` | *italic* | titles of books, foreign words |
+| `\emph{emphasis}` | *emphasis* | stressing a word in a sentence |
+| `\underline{underlined}` | <u>underlined</u> | rarely – it's a typewriter habit |
+| `\texttt{typewriter}` | `typewriter` | code, file names |
+
+Commands can be **nested**:
+
+```latex
+This is \textbf{very \textit{important}}.
+```
+
+## `\emph` vs. `\textit`
+
+`\emph` means *“this is emphasised”* – it describes the **meaning**. Usually LaTeX shows it in italics, but inside text that is already italic, `\emph` switches back to upright, so the emphasis stays visible:
+
+```latex
+\textit{The \emph{only} rule is: have fun.}
+```
+
+This is typical for LaTeX: you say **what** something is and let LaTeX decide **how** it looks.
+
+## Your turn
+
+**Exercise 1:** Make the word `never` **bold** and the word `always` *italic* using `\textbf` and `\textit`.
+
+```{latex-exercise}
+#| label: fmt-bold-italic
+#| height: 160
+You should never give up and always keep learning.
+## CHECKS ##
+regex: \\textbf\{\s*never\s*\} || Write \textbf{never}.
+regex: \\textit\{\s*always\s*\} || Write \textit{always}.
+output: You should never give up and always keep learning.
+```
+
+::: {.hint}
+Wrap the word in the command's curly braces: `\textbf{never}`.
+:::
+
+::: {.solution}
+```latex
+You should \textbf{never} give up and \textit{always} keep learning.
+```
+:::
+
+**Exercise 2:** Emphasise the word `not` with `\emph`, and write the file name `thesis.tex` in typewriter font.
+
+```{latex-exercise}
+#| label: fmt-emph-tt
+#| height: 160
+Do not delete the file thesis.tex!
+## CHECKS ##
+regex: \\emph\{\s*not\s*\} || Write \emph{not}.
+regex: \\texttt\{\s*thesis\.tex\s*\} || Write the file name as \texttt{thesis.tex}.
+output: Do not delete the file thesis.tex!
+```
+
+::: {.hint}
+`\texttt{thesis.tex}` – the dot is no problem inside the braces.
+:::
+
+::: {.solution}
+```latex
+Do \emph{not} delete the file \texttt{thesis.tex}!
+```
+:::
+
+**Exercise 3:** Make the whole phrase `very important` bold, and inside it, make only `important` italic as well (nesting!).
+
+```{latex-exercise}
+#| label: fmt-nested
+#| height: 160
+This rule is very important.
+## CHECKS ##
+regex: \\textbf\{[^}]*very[^}]*\\textit\{\s*important\s*\}\s*\} || Put \textit{important} inside \textbf{very ...}.
+output: This rule is very important.
+```
+
+::: {.hint}
+Start with `\textbf{very important}`, then wrap `important` inside it with `\textit{…}`. Count the closing braces!
+:::
+
+::: {.solution}
+```latex
+This rule is \textbf{very \textit{important}}.
+```
+:::

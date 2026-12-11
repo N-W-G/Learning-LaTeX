@@ -1,0 +1,12 @@
+---
+title: "5 · Maths"
+short-title: "Maths"
+icon: "➗"
+description: "Inline and displayed formulas, powers and indices, fractions, roots, Greek letters, sums and integrals."
+toc: false
+---
+
+Maths is where LaTeX really shines – it's the reason scientists all over the world use it. In this module you'll learn to write formulas that look exactly like in a textbook.
+
+::: {#lp-this-module}
+:::

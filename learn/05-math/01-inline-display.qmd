@@ -1,0 +1,82 @@
+---
+title: "Maths Mode"
+description: "Inline formulas with $…$ and displayed formulas with \\[…\\]."
+engine: markdown
+---
+
+Formulas are written in **maths mode**. There are two kinds:
+
+- **Inline** – inside a sentence, between dollar signs: `The area is $A = \pi r^2$.`
+- **Displayed** – centred on its own line, between `\[` and `\]`:
+
+```latex
+Einstein's famous equation is
+\[
+  E = mc^2
+\]
+which relates energy and mass.
+```
+
+In maths mode, LaTeX works differently:
+
+- Letters are printed in *italics* (they are variables).
+- **Spaces are ignored** – `$a+b$` and `$a + b$` look the same. LaTeX sets the spacing around `+` and `=` itself.
+- Many commands only work in maths mode, e.g. `^` for powers.
+
+::: {.callout-warning}
+Don't write maths as normal text like `x = 5` or use dollars for decoration – a missing `$` is one of the most common LaTeX errors (“Missing $ inserted”).
+:::
+
+## Your turn
+
+**Exercise 1:** The variables `a`, `b` and `c` are written as plain text. Put the formula `a + b = c` into **inline** maths mode.
+
+```{latex-exercise}
+#| label: math-inline
+#| height: 160
+For all numbers we have a + b = c in this example.
+## CHECKS ##
+regex: \$\s*a\s*\+\s*b\s*=\s*c\s*\$ || Write the formula between dollar signs: $a + b = c$.
+element: .katex >= 1
+```
+
+::: {.hint}
+`$a + b = c$` – one dollar sign before, one after.
+:::
+
+::: {.solution}
+```latex
+For all numbers we have $a + b = c$ in this example.
+```
+:::
+
+**Exercise 2:** Display the formula `a^2 + b^2 = c^2` on its own line, using `\[ … \]`.
+
+```{latex-exercise}
+#| label: math-display
+#| height: 200
+Pythagoras' theorem says:
+
+a^2 + b^2 = c^2
+## CHECKS ##
+regex: \\\[\s*a\^2\s*\+\s*b\^2\s*=\s*c\^2\s*\\\] || Put the formula between \[ and \].
+not: $ || Use \[ … \] here, not dollar signs.
+element: .katex-display >= 1
+```
+
+::: {.hint}
+```latex
+\[
+  a^2 + b^2 = c^2
+\]
+```
+:::
+
+::: {.solution}
+```latex
+Pythagoras' theorem says:
+\[
+  a^2 + b^2 = c^2
+\]
+```
+:::

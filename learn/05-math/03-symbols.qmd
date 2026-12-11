@@ -1,0 +1,109 @@
+---
+title: "Greek Letters, Symbols, Sums and Integrals"
+description: "\\alpha to \\Omega, ≤ ≠ ∞, \\sum, \\int and \\lim."
+engine: markdown
+---
+
+## Greek letters
+
+Write the name with a backslash. A capital first letter gives the capital letter:
+
+`\alpha` α · `\beta` β · `\gamma` γ · `\delta` δ · `\pi` π · `\sigma` σ · `\lambda` λ · `\omega` ω · `\Delta` Δ · `\Sigma` Σ · `\Omega` Ω
+
+## Common symbols
+
+| Symbol | LaTeX | Symbol | LaTeX |
+|---|---|---|---|
+| ≤ | `\leq` | ≥ | `\geq` |
+| ≠ | `\neq` | ≈ | `\approx` |
+| · | `\cdot` | × | `\times` |
+| ∞ | `\infty` | → | `\to` |
+| ∈ | `\in` | ⇒ | `\Rightarrow` |
+
+## Sums, integrals and limits
+
+Big operators take their limits with `_` and `^`:
+
+```latex
+\[
+  \sum_{k=1}^{n} k = \frac{n(n+1)}{2}
+  \qquad
+  \int_0^1 x^2 \, dx = \frac{1}{3}
+  \qquad
+  \lim_{x \to \infty} \frac{1}{x} = 0
+\]
+```
+
+`\qquad` adds a large space, `\,` a small one (before `dx`). Function names like `\sin`, `\cos`, `\log`, `\exp` are printed upright – always use the command, not just `sin`.
+
+## Your turn
+
+**Exercise 1:** Write the area of a circle, A = π r², inline, using the Greek letter π.
+
+```{latex-exercise}
+#| label: sym-circle
+#| height: 160
+The area of a circle is % your formula here
+## CHECKS ##
+has: \pi || Use \pi for π.
+regex: \$\s*A\s*=\s*\\pi\s*r\^2\s*\$ || Write $A = \pi r^2$.
+```
+
+::: {.hint}
+`$A = \pi r^2$` – note the space after `\pi`, so LaTeX knows where the command name ends.
+:::
+
+::: {.solution}
+```latex
+The area of a circle is $A = \pi r^2$.
+```
+:::
+
+**Exercise 2:** Write the sum of the first n squares as a displayed formula:  Σ (from k = 1 to n) of k² = n(n+1)(2n+1)/6.
+
+```{latex-exercise}
+#| label: sym-sum
+#| height: 180
+% your displayed formula
+## CHECKS ##
+regex: \\sum_\{\s*k\s*=\s*1\s*\}\^\{?\s*n\s*\}? || The sum starts with \sum_{k=1}^{n}.
+has: k^2
+regex: \\frac\{\s*n\s*\(n\s*\+\s*1\)\s*\(2n\s*\+\s*1\)\s*\}\{\s*6\s*\} || The fraction is \frac{n(n+1)(2n+1)}{6}.
+element: .katex-display >= 1
+```
+
+::: {.hint}
+`\sum_{k=1}^{n} k^2 = \frac{…}{6}` inside `\[ … \]`.
+:::
+
+::: {.solution}
+```latex
+\[
+  \sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}
+\]
+```
+:::
+
+**Exercise 3:** Write this inequality inline: for all x ≥ 0 we have e^{-x} ≤ 1. Use the symbol commands for ≥ and ≤.
+
+```{latex-exercise}
+#| label: sym-ineq
+#| height: 160
+For all x >= 0 we have e^(-x) <= 1.
+## CHECKS ##
+has: \geq || Write ≥ as \geq.
+has: \leq || Write ≤ as \leq.
+has: e^{-x} || The exponent -x needs braces: e^{-x}.
+not: >= || Replace >= with \geq.
+count: $ >= 4 || Both formulas belong in maths mode: $x \geq 0$ and $e^{-x} \leq 1$.
+```
+
+::: {.hint}
+Two inline formulas: `$x \geq 0$` and `$e^{-x} \leq 1$`.
+:::
+
+::: {.solution}
+```latex
+For all $x \geq 0$ we have $e^{-x} \leq 1$.
+```
+:::

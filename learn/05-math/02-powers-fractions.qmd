@@ -1,0 +1,103 @@
+---
+title: "Powers, Indices, Fractions and Roots"
+description: "^, _, \\frac and \\sqrt – and why braces matter."
+engine: markdown
+---
+
+| You want | Write | Note |
+|---|---|---|
+| x² | `x^2` | superscript (power) |
+| xᵢ | `x_i` | subscript (index) |
+| x²ⁿ | `x^{2n}` | **more than one character → braces!** |
+| x₁² | `x_1^2` | both at once |
+| ½ | `\frac{1}{2}` | `\frac{numerator}{denominator}` |
+| √x | `\sqrt{x}` | square root |
+| ∛x | `\sqrt[3]{x}` | n-th root |
+
+The most common mistake: `x^10` gives x¹0 – only the `1` is raised! Write `x^{10}`.
+
+Fractions and roots can contain anything, even other fractions:
+
+```latex
+\[
+  x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+\]
+```
+
+`\pm` is the ± sign. Inside a sentence, `\frac` gets small; for displayed formulas it is full size.
+
+## Your turn
+
+**Exercise 1:** Fix the power so that the whole `10` is the exponent: `2` to the power of `10` equals `1024`.
+
+```{latex-exercise}
+#| label: math-power-braces
+#| height: 160
+We know that $2^10 = 1024$.
+## CHECKS ##
+regex: 2\^\{\s*10\s*\} || Put the exponent in braces: 2^{10}.
+element: .katex >= 1
+```
+
+::: {.hint}
+Everything that should be raised goes into curly braces after `^`.
+:::
+
+::: {.solution}
+```latex
+We know that $2^{10} = 1024$.
+```
+:::
+
+**Exercise 2:** Write the formula for the mean of two numbers as a displayed formula:  x̄ = (x₁ + x₂) / 2 – with a real fraction. (`\bar{x}` gives the x with a bar.)
+
+```{latex-exercise}
+#| label: math-mean
+#| height: 180
+% write the formula here
+## CHECKS ##
+has: \bar{x} || Start with \bar{x} =
+regex: \\frac\{\s*x_1\s*\+\s*x_2\s*\}\{\s*2\s*\} || The fraction is \frac{x_1 + x_2}{2}.
+regex: \\\[[\s\S]*\\\] || Use a displayed formula: \[ … \]
+element: .katex-display >= 1
+```
+
+::: {.hint}
+`\[ \bar{x} = \frac{…}{…} \]` – the numerator is `x_1 + x_2`.
+:::
+
+::: {.solution}
+```latex
+\[
+  \bar{x} = \frac{x_1 + x_2}{2}
+\]
+```
+:::
+
+**Exercise 3:** Write the quadratic formula as a displayed formula:
+
+\[ x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a} \]
+
+```{latex-exercise}
+#| label: math-quadratic
+#| height: 180
+% the quadratic formula
+## CHECKS ##
+has: \frac
+has: \sqrt{b^2 - 4ac} || The root is \sqrt{b^2 - 4ac}.
+has: \pm || The ± sign is \pm.
+regex: \\frac\{\s*-b\s*\\pm\s*\\sqrt\{b\^2 - 4ac\}\s*\}\{\s*2a\s*\} || Numerator: -b \pm \sqrt{b^2 - 4ac}, denominator: 2a.
+element: .katex-display >= 1
+```
+
+::: {.hint}
+Start with the outer structure `\frac{…}{2a}`, then fill in the numerator.
+:::
+
+::: {.solution}
+```latex
+\[
+  x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+\]
+```
+:::

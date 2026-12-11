@@ -1,0 +1,12 @@
+---
+title: "2 · Formatting Text"
+short-title: "Formatting Text"
+icon: "🖋️"
+description: "Bold, italic, emphasis, font sizes, groups and alignment."
+toc: false
+---
+
+Now you'll make text stand out: **bold**, *italic*, bigger, smaller, centred. You'll also learn the most important LaTeX idea about formatting: describe the **meaning**, not the look.
+
+::: {#lp-this-module}
+:::

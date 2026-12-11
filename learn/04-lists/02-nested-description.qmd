@@ -1,0 +1,105 @@
+---
+title: "Nested and Description Lists"
+description: "Lists inside lists, and description lists for definitions."
+engine: markdown
+---
+
+## Nesting
+
+A list can be placed inside an `\item` of another list. LaTeX changes the bullet style or numbering on each level:
+
+```latex
+\begin{enumerate}
+  \item Fruit
+  \begin{itemize}
+    \item Apples
+    \item Pears
+  \end{itemize}
+  \item Vegetables
+\end{enumerate}
+```
+
+Up to four levels are possible – but more than two are hard to read.
+
+## Description lists
+
+A `description` list is perfect for terms and their explanations. The term goes in square brackets after `\item`:
+
+```latex
+\begin{description}
+  \item[LaTeX] A document preparation system.
+  \item[PDF] Portable Document Format.
+\end{description}
+```
+
+The term is printed in bold automatically.
+
+## Your turn
+
+**Exercise 1:** Make `Monday` and `Tuesday` the items of a numbered list, and nest a bullet list under `Monday` with the two tasks `Write report` and `Call Ada`.
+
+```{latex-exercise}
+#| label: list-nested
+#| height: 260
+\begin{enumerate}
+  \item Monday
+  \item Tuesday
+\end{enumerate}
+## CHECKS ##
+regex: \\item\s+Monday\s*\\begin\{itemize\} || The bullet list should come right after \item Monday.
+regex: \\begin\{itemize\}[\s\S]*Write report[\s\S]*Call Ada[\s\S]*\\end\{itemize\}[\s\S]*\\item\s+Tuesday || Write report and Call Ada go inside the itemize, before \item Tuesday.
+count: \item == 4
+output: Write report
+```
+
+::: {.hint}
+Insert a complete `itemize` environment (with its own `\item`s) between `\item Monday` and `\item Tuesday`.
+:::
+
+::: {.solution}
+```latex
+\begin{enumerate}
+  \item Monday
+  \begin{itemize}
+    \item Write report
+    \item Call Ada
+  \end{itemize}
+  \item Tuesday
+\end{enumerate}
+```
+:::
+
+**Exercise 2:** Write a small glossary as a **description list** with these terms:
+
+- **CPU** – the processor of a computer
+- **RAM** – the working memory
+
+```{latex-exercise}
+#| label: list-description
+#| height: 200
+% your description list
+## CHECKS ##
+has: \begin{description}
+has: \end{description}
+regex: \\item\[\s*CPU\s*\] || Write \item[CPU] ...
+regex: \\item\[\s*RAM\s*\] || Write \item[RAM] ...
+output: the processor of a computer
+output: the working memory
+```
+
+::: {.hint}
+```latex
+\begin{description}
+  \item[CPU] ...
+\end{description}
+```
+:::
+
+::: {.solution}
+```latex
+\begin{description}
+  \item[CPU] the processor of a computer
+  \item[RAM] the working memory
+\end{description}
+```
+:::

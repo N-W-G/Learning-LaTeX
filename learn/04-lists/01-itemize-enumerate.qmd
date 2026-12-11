@@ -1,0 +1,98 @@
+---
+title: "Bullet and Numbered Lists"
+description: "itemize, enumerate and \\item."
+engine: markdown
+---
+
+A **bullet list** is an `itemize` environment. Every entry starts with `\item`:
+
+```latex
+\begin{itemize}
+  \item Milk
+  \item Bread
+  \item Eggs
+\end{itemize}
+```
+
+A **numbered list** works exactly the same way, with `enumerate`:
+
+```latex
+\begin{enumerate}
+  \item Preheat the oven.
+  \item Mix the ingredients.
+  \item Bake for 20 minutes.
+\end{enumerate}
+```
+
+LaTeX numbers the items itself – insert a step in the middle and everything is renumbered.
+
+An item can contain several paragraphs, formatting and even maths. The indentation in the source is only for you; LaTeX ignores it.
+
+## Your turn
+
+**Exercise 1:** Turn the three lines into a **bullet list**.
+
+```{latex-exercise}
+#| label: list-itemize
+#| height: 200
+My favourite languages:
+
+Python
+LaTeX
+Haskell
+## CHECKS ##
+has: \begin{itemize}
+has: \end{itemize}
+count: \item == 3 || There should be exactly three \item lines.
+element: ul.list li == 3
+output: My favourite languages:
+```
+
+::: {.hint}
+Put `\begin{itemize}` before `Python`, `\end{itemize}` after `Haskell`, and `\item` in front of each language.
+:::
+
+::: {.solution}
+```latex
+My favourite languages:
+
+\begin{itemize}
+  \item Python
+  \item LaTeX
+  \item Haskell
+\end{itemize}
+```
+:::
+
+**Exercise 2:** These steps must be done in order – make it a **numbered list**. Then add a fourth step `Enjoy!` at the end.
+
+```{latex-exercise}
+#| label: list-enumerate
+#| height: 220
+\begin{itemize}
+  \item Boil water.
+  \item Add tea.
+  \item Wait three minutes.
+\end{itemize}
+## CHECKS ##
+not: itemize || Change both itemize lines to enumerate.
+has: \begin{enumerate}
+has: \end{enumerate}
+count: \item == 4 || There should be four steps.
+output: Enjoy!
+```
+
+::: {.hint}
+Replace `itemize` with `enumerate` in **both** the `\begin` and the `\end` line.
+:::
+
+::: {.solution}
+```latex
+\begin{enumerate}
+  \item Boil water.
+  \item Add tea.
+  \item Wait three minutes.
+  \item Enjoy!
+\end{enumerate}
+```
+:::
