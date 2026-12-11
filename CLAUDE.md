@@ -26,12 +26,12 @@ Git-Regeln (Account N-W-G, selbst pushen, keine Attribution): siehe `../CLAUDE.m
   Bei Fehlern bleibt das letzte gute PDF stehen, Meldung darüber. Zeitlimit 60 s, danach Engine neu.
 - **Quick preview:** LaTeX.js 0.13.2 – nur sichtbar, bis das erste PDF da ist (oder per Tab). Wird außerdem
   für die Checks `output`/`no-output`/`element` benutzt. Kann **nicht**: `tabular`, `equation`, `align`,
-  `figure`, `ootnote`, `verbatim` → solche Aufgaben `#| preview: pdf`.
+  `figure`, `\footnote`, `verbatim` → solche Aufgaben `#| preview: pdf`.
 - `wrap()` (nur für die PDF-Übersetzung, Editor-Text bleibt unverändert):
   - Body-Modus ohne Abschnitte/Titel/Fußnoten/Gleitobjekte → `standalone`-Klasse (zugeschnittenes PDF).
   - stellt `\RequirePackage{lmodern}` voran (sonst fehlt Schrift `tcrm1000`, z. B. Aufzählungspunkt).
   - `fixBabel()`: der Engine fehlen die klassischen babel-`.ldf` (ngerman, french …) → wird zu
-    `abelprovide[import,main]{german}` umgeschrieben (babels ini-Sprachen sind vorhanden).
+    `\babelprovide[import,main]{german}` umgeschrieben (babels ini-Sprachen sind vorhanden).
 - Monaco 0.46. Nach dem Laden wird `define.amd` entfernt; ES-Module mit UMD-Teilen zusätzlich über
   `importWithoutAMD()` laden – sonst „Can only have one anonymous define call“.
 - Mit `engine: markdown` heißt die Codeblock-Klasse wörtlich `{latex-exercise}` (Filter prüft beides).
