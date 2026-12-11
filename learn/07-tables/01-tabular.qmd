@@ -1,0 +1,115 @@
+---
+title: "Your First Table"
+description: "tabular, column types, & and \\\\."
+engine: markdown
+---
+
+A table is a `tabular` environment. Its argument says how many columns there are and how each one is aligned:
+
+| Letter | Column |
+|---|---|
+| `l` | left-aligned |
+| `c` | centred |
+| `r` | right-aligned |
+| `\|` | a vertical line between columns |
+
+```latex
+\begin{tabular}{l r}
+  Fruit  & Price \\
+  Apple  & 0.50 \\
+  Banana & 0.30 \\
+\end{tabular}
+```
+
+- `&` separates the cells of a row.
+- `\\` ends a row.
+- Every row needs the same number of cells as there are columns.
+- `\hline` draws a horizontal line across the table.
+
+```latex
+\begin{tabular}{|l|c|}
+  \hline
+  Name & Age \\
+  \hline
+  Ada  & 36 \\
+  Alan & 41 \\
+  \hline
+\end{tabular}
+```
+
+## Your turn
+
+**Exercise 1:** Complete the table: it should have **two columns** (left, right) and the rows `Coffee & 2.50` and `Tea & 2.00` below the header.
+
+```{latex-exercise}
+#| label: tab-basic
+#| preview: pdf
+#| height: 220
+\begin{tabular}{l r}
+  Drink & Price \\
+\end{tabular}
+## CHECKS ##
+regex: Coffee\s*&\s*2\.50\s*\\\\ || Add the row Coffee & 2.50 \\
+regex: Tea\s*&\s*2\.00\s*\\\\ || Add the row Tea & 2.00 \\
+compiles
+```
+
+::: {.hint}
+Each row: first cell `&` second cell `\\`.
+:::
+
+::: {.solution}
+```latex
+\begin{tabular}{l r}
+  Drink  & Price \\
+  Coffee & 2.50 \\
+  Tea    & 2.00 \\
+\end{tabular}
+```
+:::
+
+**Exercise 2:** Build a table with **three centred columns** and vertical lines around and between them (`|c|c|c|`), with `\hline` above the first row, below the header and at the end:
+
+| x | x² | x³ |
+|---|---|---|
+| 1 | 1 | 1 |
+| 2 | 4 | 8 |
+
+Write `x^2` and `x^3` in maths mode: `$x^2$`.
+
+```{latex-exercise}
+#| label: tab-lines
+#| preview: pdf
+#| height: 260
+% your table
+## CHECKS ##
+regex: \\begin\{tabular\}\{\s*\|\s*c\s*\|\s*c\s*\|\s*c\s*\|\s*\} || The column specification is {|c|c|c|}.
+count: \hline >= 3 || Use \hline three times.
+regex: \$x\^2\$ || Write $x^2$ in the header.
+regex: 2\s*&\s*4\s*&\s*8 || The last row is 2 & 4 & 8.
+compiles
+```
+
+::: {.hint}
+```latex
+\begin{tabular}{|c|c|c|}
+  \hline
+  $x$ & $x^2$ & $x^3$ \\
+  \hline
+  …
+\end{tabular}
+```
+:::
+
+::: {.solution}
+```latex
+\begin{tabular}{|c|c|c|}
+  \hline
+  $x$ & $x^2$ & $x^3$ \\
+  \hline
+  1 & 1 & 1 \\
+  2 & 4 & 8 \\
+  \hline
+\end{tabular}
+```
+:::

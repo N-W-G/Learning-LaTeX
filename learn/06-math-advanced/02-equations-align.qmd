@@ -1,0 +1,104 @@
+---
+title: "Numbered Equations and Alignment"
+description: "equation, align, \\label and \\eqref – PDF only."
+engine: markdown
+---
+
+::: {.callout-note}
+The environments in this lesson are not supported by the live preview. Use **▶ Compile PDF** to see your result.
+:::
+
+## Numbered equations
+
+The `equation` environment works like `\[ … \]`, but adds a number on the right. With `\label` and `\eqref` (from `amsmath`) you can refer to it:
+
+```latex
+\begin{equation}
+  E = mc^2 \label{eq:einstein}
+\end{equation}
+Equation~\eqref{eq:einstein} is famous.
+```
+
+`\eqref` prints the number in brackets, like **(1)**.
+
+## Aligned calculations
+
+For calculations over several lines, `align` lines up the rows at the `&` sign. `\\` starts a new row:
+
+```latex
+\begin{align}
+  (a+b)^2 &= (a+b)(a+b) \\
+          &= a^2 + 2ab + b^2
+\end{align}
+```
+
+Every row gets a number. `align*` (with a star) has no numbers – the usual choice for calculations.
+
+## Your turn
+
+**Exercise 1:** Make this a **numbered** equation with the label `eq:pythagoras`, and refer to it in the sentence with `\eqref`.
+
+```{latex-exercise}
+#| label: eq-numbered
+#| preview: pdf
+#| height: 220
+\[
+  a^2 + b^2 = c^2
+\]
+This is called the theorem of Pythagoras.
+## CHECKS ##
+has: \begin{equation} || Use the equation environment.
+has: \end{equation}
+has: \label{eq:pythagoras}
+regex: \\eqref\{eq:pythagoras\} || Refer to the equation with \eqref{eq:pythagoras}.
+compiles
+```
+
+::: {.hint}
+Replace `\[` by `\begin{equation}` and `\]` by `\end{equation}`. Put the `\label` inside, after the formula.
+:::
+
+::: {.solution}
+```latex
+\begin{equation}
+  a^2 + b^2 = c^2 \label{eq:pythagoras}
+\end{equation}
+Equation~\eqref{eq:pythagoras} is called the theorem of Pythagoras.
+```
+:::
+
+**Exercise 2:** Write this calculation with `align*`, aligned at the `=` signs:
+
+\[ \begin{aligned} (a-b)^2 &= (a-b)(a-b) \\ &= a^2 - 2ab + b^2 \end{aligned} \]
+
+```{latex-exercise}
+#| label: eq-align
+#| preview: pdf
+#| height: 220
+% your aligned calculation
+## CHECKS ##
+has: \begin{align*} || Use align* (no numbers).
+has: \end{align*}
+count: &= == 2 || Put & directly before each = sign: &=
+count: \\ >= 1 || End the first row with \\.
+has: a^2 - 2ab + b^2
+compiles
+```
+
+::: {.hint}
+```latex
+\begin{align*}
+  (a-b)^2 &= (a-b)(a-b) \\
+          &= …
+\end{align*}
+```
+:::
+
+::: {.solution}
+```latex
+\begin{align*}
+  (a-b)^2 &= (a-b)(a-b) \\
+          &= a^2 - 2ab + b^2
+\end{align*}
+```
+:::

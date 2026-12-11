@@ -1,0 +1,12 @@
+---
+title: "8 · Real Documents"
+short-title: "Real Documents"
+icon: "📄"
+description: "Packages and page layout, links, colours, footnotes, quotes, code listings and your first TikZ drawing."
+toc: false
+---
+
+Time to write documents for real: set up the page, add links and colours, use footnotes and quotations, and draw your first picture with TikZ. After this module you can write reports, homework and notes entirely in LaTeX.
+
+::: {#lp-this-module}
+:::

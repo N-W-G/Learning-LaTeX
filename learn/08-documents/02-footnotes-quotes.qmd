@@ -1,0 +1,98 @@
+---
+title: "Footnotes, Quotations and Code"
+description: "\\footnote, quote and verbatim – PDF only."
+engine: markdown
+---
+
+::: {.callout-note}
+The commands in this lesson only work in the real PDF. Use **▶ Compile PDF**.
+:::
+
+## Footnotes
+
+Put `\footnote{…}` directly after the word (no space before it). LaTeX numbers the footnotes and places them at the bottom of the page:
+
+```latex
+LaTeX was created by Leslie Lamport\footnote{Based on Donald Knuth's \TeX.}.
+```
+
+## Quotations
+
+Longer quotations are indented with the `quote` environment:
+
+```latex
+\begin{quote}
+  The best way to predict the future is to invent it.
+\end{quote}
+```
+
+## Code
+
+Inside `verbatim`, LaTeX prints everything exactly as written – including backslashes and special characters. For short code inside a sentence, use `\verb|…|` (any character can replace the `|`):
+
+```latex
+Type \verb|\section{…}| to start a section:
+\begin{verbatim}
+for i in range(3):
+    print(i)
+\end{verbatim}
+```
+
+## Your turn
+
+**Exercise 1:** Add the footnote `Published in 1979.` right after the word `book`.
+
+```{latex-exercise}
+#| label: doc-footnote
+#| preview: pdf
+#| height: 180
+Knuth wrote a famous book about typesetting.
+## CHECKS ##
+regex: book\\footnote\{\s*Published in 1979\.\s*\} || Write book\footnote{Published in 1979.} – no space before \footnote.
+compiles
+```
+
+::: {.hint}
+`…book\footnote{…} about typesetting.`
+:::
+
+::: {.solution}
+```latex
+Knuth wrote a famous book\footnote{Published in 1979.} about typesetting.
+```
+:::
+
+**Exercise 2:** Put the quotation into a `quote` environment, and show the Python line exactly as written with `verbatim`.
+
+```{latex-exercise}
+#| label: doc-quote-verbatim
+#| preview: pdf
+#| height: 240
+Alan Kay once said:
+The best way to predict the future is to invent it.
+
+In Python you write:
+print("Hello, World!")
+## CHECKS ##
+regex: \\begin\{quote\}\s*The best way to predict the future is to invent it\.\s*\\end\{quote\} || Put only the quotation inside \begin{quote} … \end{quote}.
+regex: \\begin\{verbatim\}\s*print\("Hello, World!"\)\s*\\end\{verbatim\} || Put the print line inside \begin{verbatim} … \end{verbatim}.
+compiles
+```
+
+::: {.hint}
+Two environments: `quote` around the sentence, `verbatim` around the code line. Inside `verbatim`, the quotes `"` are printed as they are.
+:::
+
+::: {.solution}
+```latex
+Alan Kay once said:
+\begin{quote}
+The best way to predict the future is to invent it.
+\end{quote}
+
+In Python you write:
+\begin{verbatim}
+print("Hello, World!")
+\end{verbatim}
+```
+:::

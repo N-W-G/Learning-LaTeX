@@ -1,0 +1,40 @@
+---
+title: "Formula Collection"
+description: "Inline and displayed maths."
+engine: markdown
+xp: 25
+---
+
+Uses: **Module 5**.
+
+Write a small formula collection: a `description` list with three entries, each with an **inline** formula:
+
+- **Circle** – $A = \pi r^2$
+- **Sphere** – $V = \frac{4}{3}\pi r^3$
+- **Speed** – $v = \frac{s}{t}$
+
+```{latex-exercise}
+#| label: pr-e-formulas
+#| height: 240
+% your description list with formulas
+## CHECKS ##
+has: \begin{description}
+regex: \\item\[\s*Circle\s*\]\s*\$\s*A\s*=\s*\\pi\s*r\^2\s*\$ || \item[Circle] $A = \pi r^2$
+regex: \\item\[\s*Sphere\s*\]\s*\$\s*V\s*=\s*\\frac\{4\}\{3\}\s*\\pi\s*r\^3\s*\$ || \item[Sphere] $V = \frac{4}{3}\pi r^3$
+regex: \\item\[\s*Speed\s*\]\s*\$\s*v\s*=\s*\\frac\{s\}\{t\}\s*\$ || \item[Speed] $v = \frac{s}{t}$
+element: .katex >= 3
+```
+
+::: {.hint}
+Each line: `\item[Name] $formula$`.
+:::
+
+::: {.solution}
+```latex
+\begin{description}
+  \item[Circle] $A = \pi r^2$
+  \item[Sphere] $V = \frac{4}{3}\pi r^3$
+  \item[Speed] $v = \frac{s}{t}$
+\end{description}
+```
+:::

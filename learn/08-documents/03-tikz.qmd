@@ -1,0 +1,111 @@
+---
+title: "Drawing with TikZ"
+description: "Lines, shapes, colours and labels with TikZ."
+engine: markdown
+---
+
+**TikZ** is LaTeX's drawing package. You describe a picture with coordinates – just like on graph paper. Load it with `\usepackage{tikz}` and draw inside a `tikzpicture`:
+
+```latex
+\begin{tikzpicture}
+  \draw (0,0) -- (3,0) -- (3,2) -- cycle;      % a triangle
+  \draw[blue, thick] (5,1) circle (1);          % a circle with radius 1
+  \fill[red!30] (7,0) rectangle (9,2);          % a filled rectangle
+  \node at (1.5,-0.5) {A triangle};             % text
+\end{tikzpicture}
+```
+
+- Coordinates `(x,y)` are in centimetres.
+- `--` connects points with straight lines; `cycle` closes the shape.
+- Every TikZ command ends with a **semicolon** `;` – forgetting it is the classic TikZ error.
+- Options in square brackets: colours (`blue`, `red!30` = 30 % red), `thick`, `dashed`, `->` for arrows.
+
+## Your turn
+
+These exercises use **document mode** (TikZ must be loaded in the preamble). TikZ takes a little longer to compile the first time.
+
+**Exercise 1:** Draw a square with corners (0,0), (2,0), (2,2) and (0,2), using `--` and `cycle`.
+
+```{latex-exercise}
+#| label: tikz-square
+#| mode: document
+#| preview: pdf
+#| height: 280
+\documentclass{article}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}
+  % draw your square here
+\end{tikzpicture}
+\end{document}
+## CHECKS ##
+regex: \\draw[^;]*\(0,0\)\s*--\s*\(2,0\)\s*--\s*\(2,2\)\s*--\s*\(0,2\)\s*--\s*cycle\s*; || Draw (0,0) -- (2,0) -- (2,2) -- (0,2) -- cycle; – don't forget the semicolon.
+compiles
+```
+
+::: {.hint}
+`\draw (0,0) -- (2,0) -- … -- cycle;`
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}
+  \draw (0,0) -- (2,0) -- (2,2) -- (0,2) -- cycle;
+\end{tikzpicture}
+\end{document}
+```
+:::
+
+**Exercise 2:** Draw a coordinate system: an **x-axis arrow** from (-0.5,0) to (4,0) and a **y-axis arrow** from (0,-0.5) to (0,3) (option `->`), label them with nodes `$x$` and `$y$` at their tips, and draw a **blue** circle with radius `1` around the point (2,1.5).
+
+```{latex-exercise}
+#| label: tikz-axes
+#| mode: document
+#| preview: pdf
+#| height: 320
+\documentclass{article}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}
+
+\end{tikzpicture}
+\end{document}
+## CHECKS ##
+regex: \\draw\[[^\]]*->[^\]]*\]\s*\(-0\.5,0\)\s*--\s*\(4,0\) || x-axis: \draw[->] (-0.5,0) -- (4,0);
+regex: \\draw\[[^\]]*->[^\]]*\]\s*\(0,-0\.5\)\s*--\s*\(0,3\) || y-axis: \draw[->] (0,-0.5) -- (0,3);
+regex: \\node[^;]*\{\$x\$\} || Label the x-axis with a node containing $x$.
+regex: \\node[^;]*\{\$y\$\} || Label the y-axis with a node containing $y$.
+regex: \\draw\[[^\]]*blue[^\]]*\]\s*\(2,1\.5\)\s*circle\s*\(1(cm)?\) || Draw the blue circle: \draw[blue] (2,1.5) circle (1);
+compiles
+```
+
+::: {.hint}
+A node at the tip of an axis: `\node[right] at (4,0) {$x$};` – `right` places the label next to the point.
+:::
+
+::: {.hint}
+For the circle: `\draw[blue] (2,1.5) circle (1);`
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}
+  \draw[->] (-0.5,0) -- (4,0);
+  \draw[->] (0,-0.5) -- (0,3);
+  \node[right] at (4,0) {$x$};
+  \node[above] at (0,3) {$y$};
+  \draw[blue] (2,1.5) circle (1);
+\end{tikzpicture}
+\end{document}
+```
+:::

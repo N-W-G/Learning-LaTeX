@@ -53,10 +53,11 @@ await send('Runtime.enable'); await send('Page.enable');
 let failed = 0, total = 0;
 for (const page of pages) {
   errors.length = 0;
+  console.log(`– ${page.path}`);
   await send('Page.navigate', { url: base + page.path });
   await sleep(1500);
   const r = await send('Runtime.evaluate', {
-    expression: `(async () => { for (let i = 0; i < 120 && !window.lpLatexReady; i++) await new Promise(r => setTimeout(r, 250)); await window.lpLatexReady; return await window.lpLatexSelfTest(); })()`,
+    expression: `Promise.race([(async () => { for (let i = 0; i < 120 && !window.lpLatexReady; i++) await new Promise(r => setTimeout(r, 250)); await window.lpLatexReady; return await window.lpLatexSelfTest(); })(), new Promise((_, rej) => setTimeout(() => rej(new Error('Zeitüberschreitung (180 s)')), 180000))])`,
     awaitPromise: true, returnByValue: true, timeout: 240000,
   });
   const report = r.result?.result?.value;

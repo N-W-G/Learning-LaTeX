@@ -1,0 +1,159 @@
+---
+title: "Beautiful Tables and Captions"
+description: "booktabs rules, the table float and \\caption."
+engine: markdown
+---
+
+## booktabs
+
+Professional tables use **no vertical lines** and only three horizontal rules. The `booktabs` package provides them with nicer spacing than `\hline`:
+
+```latex
+\usepackage{booktabs}   % in the preamble
+...
+\begin{tabular}{l r r}
+  \toprule
+  City    & Inhabitants & Area \\
+  \midrule
+  Berlin  & 3.7\,M & 891 \\
+  Hamburg & 1.9\,M & 755 \\
+  \bottomrule
+\end{tabular}
+```
+
+`\,` is a thin space – useful between a number and its unit.
+
+## Floating tables with a caption
+
+In a real document, a table usually goes into a `table` environment. LaTeX then places it at a good position (“floating”), and you can add a caption and a label:
+
+```latex
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{...}
+    ...
+  \end{tabular}
+  \caption{Cities in Germany.}
+  \label{tab:cities}
+\end{table}
+
+Table~\ref{tab:cities} shows ...
+```
+
+`[ht]` means: preferably **h**ere, otherwise at the **t**op of a page.
+
+## Your turn
+
+These exercises use **document mode**, because the package must be loaded in the preamble.
+
+**Exercise 1:** Load `booktabs` and replace the three `\hline` with `\toprule`, `\midrule` and `\bottomrule`.
+
+```{latex-exercise}
+#| label: tab-booktabs
+#| mode: document
+#| preview: pdf
+#| height: 320
+\documentclass{article}
+
+\begin{document}
+\begin{tabular}{l r}
+  \hline
+  Planet & Moons \\
+  \hline
+  Earth  & 1 \\
+  Mars   & 2 \\
+  \hline
+\end{tabular}
+\end{document}
+## CHECKS ##
+regex: \\usepackage\{booktabs\} || Load the package with \usepackage{booktabs} in the preamble.
+not: \hline || Replace every \hline.
+has: \toprule
+has: \midrule
+has: \bottomrule
+compiles
+```
+
+::: {.hint}
+`\usepackage{booktabs}` goes between `\documentclass` and `\begin{document}`.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\usepackage{booktabs}
+
+\begin{document}
+\begin{tabular}{l r}
+  \toprule
+  Planet & Moons \\
+  \midrule
+  Earth  & 1 \\
+  Mars   & 2 \\
+  \bottomrule
+\end{tabular}
+\end{document}
+```
+:::
+
+**Exercise 2:** Put the table into a centred `table` float with the caption `Planets and their moons.` and the label `tab:planets`, and refer to it in the sentence below with `Table~\ref{…}`.
+
+```{latex-exercise}
+#| label: tab-float
+#| mode: document
+#| preview: pdf
+#| height: 360
+\documentclass{article}
+\usepackage{booktabs}
+
+\begin{document}
+\begin{tabular}{l r}
+  \toprule
+  Planet & Moons \\
+  \midrule
+  Earth  & 1 \\
+  Mars   & 2 \\
+  \bottomrule
+\end{tabular}
+
+The table shows two planets.
+\end{document}
+## CHECKS ##
+has: \begin{table}
+has: \end{table}
+has: \centering
+regex: \\caption\{\s*Planets and their moons\.\s*\} || Add \caption{Planets and their moons.}
+has: \label{tab:planets}
+regex: Table~\\ref\{tab:planets\} || Refer to it with Table~\ref{tab:planets}.
+regex: \\caption\{[^}]*\}\s*\\label\{tab:planets\} || Put the \label after the \caption.
+compiles
+```
+
+::: {.hint}
+`\begin{table}[ht]` and `\centering` go before the `tabular`; `\caption` and `\label` after it; `\end{table}` closes it all.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\usepackage{booktabs}
+
+\begin{document}
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{l r}
+    \toprule
+    Planet & Moons \\
+    \midrule
+    Earth  & 1 \\
+    Mars   & 2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Planets and their moons.}
+  \label{tab:planets}
+\end{table}
+
+Table~\ref{tab:planets} shows two planets.
+\end{document}
+```
+:::

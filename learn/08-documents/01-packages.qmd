@@ -1,0 +1,97 @@
+---
+title: "Packages: Page Layout, Links and Colours"
+description: "\\usepackage, geometry, hyperref and xcolor."
+engine: markdown
+---
+
+LaTeX itself is small – most features come from **packages** that you load in the preamble with `\usepackage`. Options go in square brackets:
+
+```latex
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}   % page margins
+\usepackage{xcolor}                    % colours
+\usepackage{hyperref}                  % clickable links – load it last
+```
+
+The document class also takes options: font size (`10pt`, `11pt`, `12pt`) and paper (`a4paper`, `letterpaper`).
+
+| Package | What it gives you |
+|---|---|
+| `geometry` | margins and paper size: `[margin=2cm]`, `[left=3cm,right=2cm]` |
+| `xcolor` | `\textcolor{red}{text}`, colours like `blue`, `teal`, `gray` |
+| `hyperref` | `\href{https://…}{link text}`, `\url{…}`, clickable references |
+| `amsmath` | everything for maths (you know it already) |
+| `graphicx` | `\includegraphics{file}` for images |
+
+## Your turn
+
+**Exercise 1:** Set up a proper page: use **12pt** and **a4paper** as class options, and load `geometry` with **2 cm** margins.
+
+```{latex-exercise}
+#| label: pkg-geometry
+#| mode: document
+#| preview: pdf
+#| height: 260
+\documentclass{article}
+
+\begin{document}
+This page has nice margins.
+\end{document}
+## CHECKS ##
+regex: \\documentclass\[[^\]]*12pt[^\]]*\]\{article\} || Add the option 12pt: \documentclass[12pt,a4paper]{article}
+regex: \\documentclass\[[^\]]*a4paper[^\]]*\]\{article\} || Add the option a4paper.
+regex: \\usepackage\[\s*margin\s*=\s*2cm\s*\]\{geometry\} || Load \usepackage[margin=2cm]{geometry}.
+compiles
+```
+
+::: {.hint}
+Options go in square brackets **before** the curly braces, separated by commas.
+:::
+
+::: {.solution}
+```latex
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+
+\begin{document}
+This page has nice margins.
+\end{document}
+```
+:::
+
+**Exercise 2:** Load `xcolor` and `hyperref`. Make the word `Warning` red, and turn `the LaTeX project` into a link to `https://www.latex-project.org`.
+
+```{latex-exercise}
+#| label: pkg-color-link
+#| mode: document
+#| preview: pdf
+#| height: 280
+\documentclass{article}
+
+\begin{document}
+Warning: read the documentation of the LaTeX project first.
+\end{document}
+## CHECKS ##
+has: \usepackage{xcolor}
+has: \usepackage{hyperref}
+regex: \\textcolor\{red\}\{\s*Warning\s*\} || Write \textcolor{red}{Warning}.
+regex: \\href\{https://www\.latex-project\.org/?\}\{\s*the LaTeX project\s*\} || Write \href{https://www.latex-project.org}{the LaTeX project}.
+compiles
+```
+
+::: {.hint}
+`\href{URL}{text}` – the address first, then the text that is shown.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\begin{document}
+\textcolor{red}{Warning}: read the documentation of
+\href{https://www.latex-project.org}{the LaTeX project} first.
+\end{document}
+```
+:::

@@ -1,0 +1,76 @@
+---
+title: "Maths Homework Sheet"
+description: "A complete document with title, numbered exercises and aligned solutions."
+engine: markdown
+xp: 50
+---
+
+Uses: **Modules 1–6**.
+
+Write a homework sheet as a complete document:
+
+- Class `article`, packages `amsmath` and `geometry` with **2.5 cm** margins.
+- Title `Homework 1`, author `Ada Lovelace`, no date (`\date{}`), printed with `\maketitle`.
+- A numbered list (`enumerate`) with two exercises:
+  1. `Expand $(x+3)^2$.` followed by an `align*` calculation: (x+3)² = (x+3)(x+3) = x² + 6x + 9
+  2. `Solve $2x + 4 = 10$.` followed by the displayed result `x = 3`.
+
+```{latex-exercise}
+#| label: pr-m-homework
+#| mode: document
+#| preview: pdf
+#| height: 460
+\documentclass{article}
+
+\begin{document}
+
+\end{document}
+## CHECKS ##
+has: \usepackage{amsmath}
+regex: \\usepackage\[\s*margin\s*=\s*2\.5cm\s*\]\{geometry\} || Load geometry with [margin=2.5cm].
+regex: \\title\{\s*Homework 1\s*\} || \title{Homework 1}
+regex: \\author\{\s*Ada Lovelace\s*\}
+has: \date{} || An empty \date{} removes the date.
+has: \maketitle
+regex: \\begin\{enumerate\}[\s\S]*\\item[\s\S]*\\item[\s\S]*\\end\{enumerate\} || Two exercises in an enumerate list.
+regex: \\begin\{align\*\}[\s\S]*&=[\s\S]*&=[\s\S]*x\^2\s*\+\s*6x\s*\+\s*9[\s\S]*\\end\{align\*\} || The expansion is an align* with two rows, ending in x^2 + 6x + 9.
+regex: \\\[\s*x\s*=\s*3\s*\\\] || The result is displayed: \[ x = 3 \]
+compiles
+```
+
+::: {.hint}
+Build it step by step and compile after each step: preamble → title → list with the two `\item`s → the maths.
+:::
+
+::: {.hint}
+Inside an `\item`, you can use `align*` and `\[ … \]` just like anywhere else.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage[margin=2.5cm]{geometry}
+
+\title{Homework 1}
+\author{Ada Lovelace}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{enumerate}
+  \item Expand $(x+3)^2$.
+  \begin{align*}
+    (x+3)^2 &= (x+3)(x+3) \\
+            &= x^2 + 6x + 9
+  \end{align*}
+  \item Solve $2x + 4 = 10$.
+  \[
+    x = 3
+  \]
+\end{enumerate}
+
+\end{document}
+```
+:::

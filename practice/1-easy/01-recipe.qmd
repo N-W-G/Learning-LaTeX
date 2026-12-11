@@ -1,0 +1,72 @@
+---
+title: "A Recipe"
+description: "Sections, lists and formatting."
+engine: markdown
+xp: 25
+---
+
+Uses: **Modules 1–4**.
+
+Typeset this recipe. The live preview should look like this:
+
+- A section **Pancakes**
+- An unnumbered subsection **Ingredients** with a **bullet list**: `200 g flour`, `2 eggs`, `300 ml milk`
+- An unnumbered subsection **Steps** with a **numbered list**: `Mix everything.`, `Rest for 10 minutes.`, `Fry in a pan.`
+- The note at the end in *italics* (`\emph`), with the word `hot` in **bold**.
+
+```{latex-exercise}
+#| label: pr-e-recipe
+#| height: 360
+Pancakes
+
+Ingredients
+200 g flour
+2 eggs
+300 ml milk
+
+Steps
+Mix everything.
+Rest for 10 minutes.
+Fry in a pan.
+
+Careful, the pan is hot!
+## CHECKS ##
+regex: \\section\{\s*Pancakes\s*\} || Pancakes is a \section.
+regex: \\subsection\*\{\s*Ingredients\s*\} || Ingredients is an unnumbered subsection: \subsection*{Ingredients}
+regex: \\subsection\*\{\s*Steps\s*\} || Steps is an unnumbered subsection too.
+regex: \\begin\{itemize\}[\s\S]*flour[\s\S]*eggs[\s\S]*milk[\s\S]*\\end\{itemize\} || The ingredients go into an itemize list.
+regex: \\begin\{enumerate\}[\s\S]*Mix everything[\s\S]*Fry in a pan\.[\s\S]*\\end\{enumerate\} || The steps go into an enumerate list.
+count: \item == 6 || Six items in total.
+regex: \\emph\{[^}]*\\textbf\{\s*hot\s*\}[^}]*\} || Write the note as \emph{… \textbf{hot}!}
+output: 300 ml milk
+```
+
+::: {.hint}
+Start with the structure: `\section{…}`, two `\subsection*{…}`, then the two list environments.
+:::
+
+::: {.hint}
+The last line: `\emph{Careful, the pan is \textbf{hot}!}`
+:::
+
+::: {.solution}
+```latex
+\section{Pancakes}
+
+\subsection*{Ingredients}
+\begin{itemize}
+  \item 200 g flour
+  \item 2 eggs
+  \item 300 ml milk
+\end{itemize}
+
+\subsection*{Steps}
+\begin{enumerate}
+  \item Mix everything.
+  \item Rest for 10 minutes.
+  \item Fry in a pan.
+\end{enumerate}
+
+\emph{Careful, the pan is \textbf{hot}!}
+```
+:::

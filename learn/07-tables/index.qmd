@@ -1,0 +1,12 @@
+---
+title: "7 · Tables"
+short-title: "Tables"
+icon: "📊"
+description: "Tables with tabular, column alignment, lines, booktabs and floating tables with captions."
+toc: false
+---
+
+Tables in LaTeX look intimidating at first, but they follow a simple pattern: columns are separated by `&`, rows end with `\\`. The live preview can't show tables, so every exercise here uses the real **PDF**.
+
+::: {#lp-this-module}
+:::

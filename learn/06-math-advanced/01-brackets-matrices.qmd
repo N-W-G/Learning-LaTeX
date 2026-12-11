@@ -1,0 +1,127 @@
+---
+title: "Brackets, Text and Matrices"
+description: "\\left( \\right), \\text{…} and pmatrix."
+engine: markdown
+---
+
+## Brackets that grow
+
+Normal brackets stay small, even around a tall fraction. With `\left` and `\right`, they grow automatically:
+
+```latex
+\[
+  \left( \frac{a}{b} \right)^2
+\]
+```
+
+This works with `( )`, `[ ]`, `\{ \}` and `|`.
+
+## Text inside formulas
+
+In maths mode, words are printed as italic variables and spaces disappear. Use `\text{…}` for real words (this needs the `amsmath` package, which is loaded for you here):
+
+```latex
+\[
+  f(x) = x^2 \quad \text{for all } x > 0
+\]
+```
+
+## Matrices
+
+A matrix is written like a small table: `&` separates columns, `\\` ends a row. `pmatrix` adds round brackets, `bmatrix` square ones:
+
+```latex
+\[
+  A = \begin{pmatrix}
+    1 & 2 \\
+    3 & 4
+  \end{pmatrix}
+\]
+```
+
+## Your turn
+
+**Exercise 1:** The brackets around the fraction are too small. Make them grow with `\left(` and `\right)`.
+
+```{latex-exercise}
+#| label: adv-left-right
+#| height: 180
+\[
+  ( \frac{1}{2} )^n
+\]
+## CHECKS ##
+regex: \\left\(\s*\\frac\{1\}\{2\}\s*\\right\) || Write \left( \frac{1}{2} \right).
+element: .katex-display >= 1
+```
+
+::: {.hint}
+Replace `(` with `\left(` and `)` with `\right)`.
+:::
+
+::: {.solution}
+```latex
+\[
+  \left( \frac{1}{2} \right)^n
+\]
+```
+:::
+
+**Exercise 2:** Write the identity matrix with **square** brackets as a displayed formula:
+
+\[ I = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix} \]
+
+```{latex-exercise}
+#| label: adv-matrix
+#| height: 200
+% your matrix
+## CHECKS ##
+has: \begin{bmatrix} || Use bmatrix for square brackets.
+has: \end{bmatrix}
+regex: 1\s*&\s*0\s*\\\\\s*0\s*&\s*1 || The rows are 1 & 0 \\ 0 & 1.
+element: .katex-display >= 1
+```
+
+::: {.hint}
+```latex
+\[
+  I = \begin{bmatrix} … \end{bmatrix}
+\]
+```
+:::
+
+::: {.solution}
+```latex
+\[
+  I = \begin{bmatrix}
+    1 & 0 \\
+    0 & 1
+  \end{bmatrix}
+\]
+```
+:::
+
+**Exercise 3:** The words `if` and `otherwise` are printed as italic variables. Fix them with `\text{…}` (include a space before the condition).
+
+```{latex-exercise}
+#| label: adv-text
+#| height: 180
+\[
+  |x| = x  if x \geq 0, and -x otherwise
+\]
+## CHECKS ##
+regex: \\text\{\s*if\s*\} || Write \text{if }.
+regex: \\text\{[^}]*otherwise[^}]*\} || Put "and" and "otherwise" inside \text{…}.
+element: .katex-display >= 1
+```
+
+::: {.hint}
+Everything that is a word, not a variable, goes into `\text{…}`: `\text{ if }`, `\text{, and }`, `\text{ otherwise}`.
+:::
+
+::: {.solution}
+```latex
+\[
+  |x| = x \text{ if } x \geq 0 \text{, and } -x \text{ otherwise}
+\]
+```
+:::

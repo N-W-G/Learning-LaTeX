@@ -38,9 +38,14 @@
   // NFKC: Ligaturen (ﬀ, ﬁ …) aus LaTeX.js wieder in Einzelbuchstaben zerlegen
   const norm = s => String(s).normalize('NFKC').replace(/[\u00a0\u2009\u200b\u200c\u200d\u2060]/g, ' ').replace(/\s+/g, ' ').trim();
 
+  // Kurze Schnipsel (Body-Modus) als zugeschnittene Seite (standalone) übersetzen, damit das PDF groß
+  // und lesbar ist – außer der Inhalt braucht eine echte Seite (Abschnitte, Titel, Fußnoten, Gleitobjekte …).
+  const NEEDS_PAGE = /\\(section|subsection|subsubsection|paragraph|chapter|maketitle|tableofcontents|footnote|newpage|clearpage)\b|\\begin\{(table|figure|abstract|thebibliography)\}/;
   function wrap(src, mode, forPdf) {
+    const cls = forPdf && !NEEDS_PAGE.test(stripComments(src))
+      ? '\\documentclass[varwidth=13cm,border=14pt]{standalone}' : '\\documentclass{article}';
     let doc = mode === 'document' ? src
-      : `\\documentclass{article}\n${forPdf ? '\\usepackage{amsmath}\n\\usepackage{amssymb}\n' : ''}\\begin{document}\n${src}\n\\end{document}\n`;
+      : `${cls}\n${forPdf ? '\\usepackage{amsmath}\n\\usepackage{amssymb}\n' : ''}\\begin{document}\n${src}\n\\end{document}\n`;
     // Ohne lmodern fehlen der Engine einzelne Schriften (z. B. das Aufzählungszeichen) -> unsichtbar ergänzen
     if (forPdf && !/\\(usepackage|RequirePackage)(\[[^\]]*\])?\{[^}]*(lmodern|fontspec|mathptmx|times|palatino|libertine|tgpagella)/.test(doc)) {
       doc = '\\RequirePackage{lmodern}\n' + doc;
@@ -111,8 +116,10 @@
       const compiler = await loadSiglum(onStatus);
       onStatus && onStatus(T.compiling);
       const t0 = performance.now();
-      const r = await compiler.compile(wrap(src, mode, true), { engine: 'pdflatex' });
-      return { ok: !!r.success, pdf: r.pdf, ms: performance.now() - t0, error: r.error ? String(r.error) : '', log: r.log || '' };
+      const doc = wrap(src, mode, true);
+      const r = await compiler.compile(doc, { engine: 'pdflatex' });
+      return { ok: !!r.success, pdf: r.pdf, ms: performance.now() - t0, error: r.error ? String(r.error) : '', log: r.log || '',
+        cropped: /\\documentclass(\[[^\]]*\])?\{standalone\}/.test(doc) };
     });
     queue = job.catch(() => {});
     return job;
@@ -176,7 +183,13 @@
     monacoPromise = new Promise((resolve, reject) => {
       const boot = () => {
         window.require.config({ paths: { vs: MONACO_BASE + 'vs' } });
-        window.require(['vs/editor/editor.main'], () => { defineLatex(window.monaco); resolve(window.monaco); }, reject);
+        window.require(['vs/editor/editor.main'], () => {
+          // Monaco ist geladen. Das AMD-Kennzeichen entfernen, damit später geladene UMD-Bundles
+          // (Siglum und seine Abhängigkeiten) sich nicht bei Monacos Lader anmelden.
+          if (window.define) window.define.amd = undefined;
+          defineLatex(window.monaco);
+          resolve(window.monaco);
+        }, reject);
       };
       if (window.monaco) return resolve(window.monaco);
       const s = document.createElement('script');
@@ -288,7 +301,8 @@
         if (res.ok) {
           if (pdfUrl) URL.revokeObjectURL(pdfUrl);
           pdfUrl = URL.createObjectURL(new Blob([res.pdf], { type: 'application/pdf' }));
-          frame.src = pdfUrl + '#toolbar=0&navpanes=0&view=FitH';
+          // zugeschnittene Seite ganz zeigen, A4-Seiten auf Spaltenbreite
+          frame.src = pdfUrl + '#toolbar=0&navpanes=0&view=' + (res.cropped ? 'Fit' : 'FitH');
           frame.hidden = false; log.hidden = true;
         } else {
           log.hidden = false;
@@ -408,6 +422,8 @@
 
   // ---------------------------------------------------------------- Selbsttest (CI)
   // Prüft für jede Aufgabe der Seite: Musterlösung besteht alle Checks, Startcode nicht.
+  window.lpLatexCompile = (src, mode = 'body') => compilePdf(src, mode).then(r => ({ ok: r.ok, ms: Math.round(r.ms), error: r.error, log: logExcerpt(r.log) }));
+  window.lpLatexWrap = wrap;
   window.lpLatexRender = (src, mode = 'body') => renderLive(src, mode).then(r => ({ ok: r.ok, text: r.text, error: r.error }));
   window.lpLatexSelfTest = async function () {
     const report = [];

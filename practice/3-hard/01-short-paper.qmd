@@ -1,0 +1,107 @@
+---
+title: "A Short Paper"
+description: "Everything together: a small scientific article."
+engine: markdown
+xp: 100
+---
+
+Uses: **all modules**.
+
+Write a small scientific article about a topic of your choice – the content is up to you, but it must contain all of these elements:
+
+1. Packages `amsmath`, `booktabs` and `hyperref`.
+2. A title, an author and `\maketitle`.
+3. An `abstract` environment.
+4. At least **three** `\section`s.
+5. A numbered `equation` with a `\label`, referenced with `\eqref`.
+6. A `table` float with a `booktabs` table, `\caption` and `\label`, referenced with `\ref`.
+7. At least one `\footnote`.
+8. A link with `\href`.
+
+The document must compile. Take your time – this is the kind of document you'll write for real.
+
+```{latex-exercise}
+#| label: pr-h-paper
+#| mode: document
+#| preview: pdf
+#| height: 560
+\documentclass{article}
+
+\begin{document}
+
+\end{document}
+## CHECKS ##
+has: \usepackage{amsmath}
+has: \usepackage{booktabs}
+has: \usepackage{hyperref}
+has: \title{ || Give the article a \title{…}.
+has: \author{ || Add an \author{…}.
+has: \maketitle
+regex: \\begin\{abstract\}[\s\S]+\\end\{abstract\} || Write an abstract.
+count: \section{ >= 3 || Use at least three \section{…}.
+regex: \\begin\{equation\}[\s\S]*\\label\{([^}]+)\}[\s\S]*\\end\{equation\} || A numbered equation with a \label inside.
+has: \eqref{ || Refer to your equation with \eqref{…}.
+regex: \\begin\{table\}[\s\S]*\\toprule[\s\S]*\\midrule[\s\S]*\\bottomrule[\s\S]*\\caption\{[\s\S]*\\label\{[^}]+\}[\s\S]*\\end\{table\} || A table float with booktabs rules, \caption and \label.
+regex: \\ref\{ || Refer to your table with \ref{…}.
+has: \footnote{ || Add at least one footnote.
+has: \href{ || Add a link with \href{…}{…}.
+compiles
+```
+
+::: {.hint}
+Start from the sandbox template or the homework sheet, and add one element at a time. Compile often – an error is much easier to find when you only changed a few lines.
+:::
+
+::: {.solution}
+```latex
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{The Speed of Typesetting}
+\author{Ada Lovelace}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare how long it takes to typeset a page by hand and with \LaTeX.
+\end{abstract}
+
+\section{Introduction}
+Typesetting used to be a craft\footnote{See the history of movable type.}.
+Today, programs like \LaTeX{} do the work.
+
+\section{Model}
+We model the time $T$ for $n$ pages as
+\begin{equation}
+  T(n) = a + b\,n \label{eq:model}
+\end{equation}
+where $a$ is the setup time and $b$ the time per page.
+
+\section{Results}
+Table~\ref{tab:results} shows our measurements, which fit
+Equation~\eqref{eq:model} well.
+
+\begin{table}[ht]
+  \centering
+  \begin{tabular}{l r}
+    \toprule
+    Method & Minutes per page \\
+    \midrule
+    By hand & 120 \\
+    \LaTeX  & 2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Time needed per page.}
+  \label{tab:results}
+\end{table}
+
+\section{Conclusion}
+Learn \LaTeX{} at \href{https://n-w-g.github.io/Learning-LaTeX/}{LaTeX Path}.
+
+\end{document}
+```
+:::
