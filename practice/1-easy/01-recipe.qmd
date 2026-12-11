@@ -7,7 +7,7 @@ xp: 25
 
 Uses: **Modules 1–4**.
 
-Typeset this recipe. The live preview should look like this:
+Typeset this recipe. The result should look like this:
 
 - A section **Pancakes**
 - An unnumbered subsection **Ingredients** with a **bullet list**: `200 g flour`, `2 eggs`, `300 ml milk`

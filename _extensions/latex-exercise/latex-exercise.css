@@ -9,7 +9,7 @@
 
 .lx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; }
 @media (max-width: 900px) { .lx-grid { grid-template-columns: 1fr; } }
-.lx-grid-sandbox { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.lx-sandbox .lx-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 
 .lx-editor { border-radius: 10px; overflow: hidden; box-shadow: var(--lp-shadow-in, none); background: #f5f8fc; min-height: 120px; }
 .lx-textarea { width: 100%; height: 100%; border: none; resize: none; padding: .6rem .8rem; font-family: "JetBrains Mono", Consolas, monospace; font-size: 14px; background: #f5f8fc; }
@@ -21,14 +21,38 @@
 .lx-status { margin-left: auto; font-size: .75rem; color: var(--lp-muted, #6b7280); padding-right: .3rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lx-pane { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .lx-pane[hidden] { display: none; }
-.lx-frame, .lx-pdf { flex: 1; width: 100%; border: none; background: #fff; }
-.lx-preview-error {
-  position: absolute; left: .5rem; right: .5rem; bottom: .5rem; padding: .5rem .7rem; border-radius: 8px;
-  background: #fff4e5; border: 1px solid #f3c98b; color: #7a4b00; font-size: .8rem; box-shadow: 0 4px 12px rgba(0,0,0,.08);
-}
-.lx-preview-error code { background: transparent; color: inherit; }
+.lx-frame { flex: 1; width: 100%; border: none; background: #fff; }
+
+/* PDF-Ansicht (PDF.js): Seiten als Canvas auf grauem Grund, wie ein PDF-Viewer */
+.lx-pdfview { flex: 1; overflow: auto; background: #e9eef5; padding: 12px 14px; }
+.lx-pages { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.lx-pages canvas { background: #fff; box-shadow: 0 1px 3px rgba(16, 24, 40, .18), 0 4px 14px rgba(16, 24, 40, .06); border-radius: 2px; }
+.lx-pages-cropped { min-height: 100%; justify-content: center; }
 .lx-pdf-empty { margin: auto; padding: 1.5rem; text-align: center; color: var(--lp-muted, #6b7280); font-size: .9rem; max-width: 22rem; }
-.lx-log { margin: 0; flex: 1; overflow: auto; padding: .8rem 1rem; font-size: .78rem; background: #fff7f6; color: #8a1c13; white-space: pre-wrap; border-radius: 0; box-shadow: none !important; }
+.lx-pdfview:has(.lx-pdf-empty) { display: flex; }
+
+/* Fehlermeldungen über der (letzten gültigen) Ausgabe */
+.lx-msg {
+  position: absolute; left: .5rem; right: .5rem; bottom: .5rem; max-height: 60%; overflow: auto;
+  padding: .55rem .75rem; border-radius: 8px; font-size: .8rem; box-shadow: 0 4px 14px rgba(0,0,0,.1);
+  background: #fff4f2; border: 1px solid #f1b9b0; color: #8a1c13;
+}
+.lx-msg[hidden] { display: none; }
+.lx-msg strong { display: block; margin-bottom: .15rem; }
+.lx-msg code { background: transparent; color: inherit; padding: 0; }
+.lx-msg pre { margin: .35rem 0 0; padding: .4rem .5rem; background: rgba(255,255,255,.6); border-radius: 6px; font-size: .75rem; white-space: pre-wrap; box-shadow: none !important; }
+.lx-preview-error { background: #fff4e5; border-color: #f3c98b; color: #7a4b00; }
+
+/* Tab-Leiste: Auto-Schalter, Knopf, Arbeitsanzeige */
+.lx-auto { display: inline-flex; align-items: center; gap: .3rem; font-size: .75rem; color: var(--lp-muted, #6b7280); margin: 0 .2rem 0 .3rem; cursor: pointer; white-space: nowrap; }
+.lx-auto input { accent-color: var(--lp-accent, #3776ab); margin: 0; }
+.lx-tab.lx-compile { color: var(--lp-accent, #3776ab); font-weight: 600; }
+.lx-tab.lx-compile[hidden] { display: none; }
+.lx-busy .lx-status::before {
+  content: ""; display: inline-block; width: .5rem; height: .5rem; margin-right: .35rem; border-radius: 50%;
+  background: var(--lp-accent, #3776ab); vertical-align: middle; animation: lx-pulse 1s ease-in-out infinite;
+}
+@keyframes lx-pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
 
 .lx-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .75rem; }
 .lx-buttons .btn { border-radius: 999px; padding: .3rem 1rem; font-size: .9rem; }

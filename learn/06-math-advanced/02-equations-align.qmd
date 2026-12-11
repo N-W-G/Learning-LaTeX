@@ -5,7 +5,7 @@ engine: markdown
 ---
 
 ::: {.callout-note}
-The environments in this lesson are not supported by the live preview. Use **▶ Compile PDF** to see your result.
+The environments in this lesson are not supported by the quick preview – these exercises show only the real PDF.
 :::
 
 ## Numbered equations

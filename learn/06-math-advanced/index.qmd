@@ -6,7 +6,7 @@ description: "Numbered equations, aligned calculations, matrices, brackets that 
 toc: false
 ---
 
-Now the tools for longer maths: numbered equations you can refer to, calculations aligned at the `=` sign, matrices and brackets that grow with their content. Some of these only work in the real **PDF** – the live preview can't show them, so you'll use **▶ Compile PDF** a lot here.
+Now the tools for longer maths: numbered equations you can refer to, calculations aligned at the `=` sign, matrices and brackets that grow with their content. Some of these only work in the real **PDF** – the quick preview can't show them.
 
 ::: {#lp-this-module}
 :::

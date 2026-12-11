@@ -11,8 +11,8 @@ page-layout: full
 ## How it works
 
 1. **Read a short lesson.** Every lesson explains one idea with small examples.
-2. **Write LaTeX in the editor.** The **live preview** on the right updates while you type.
-3. **Press “▶ Compile PDF”** to typeset your document with real **pdfLaTeX** – the same program professionals use, running right in your browser. The first time it downloads the TeX engine (about 20 MB); after that it's fast.
+2. **Write LaTeX in the editor.** On the right you see your **PDF**, typeset by real **pdfLaTeX** – the same program professionals use, running right in your browser. It updates automatically a moment after you stop typing.
+3. The very first time, the TeX engine is downloaded (about 20 MB); until then a **quick preview** shows an approximation. After that, updates take well under a second.
 4. **Press “Check”.** Stuck? Open a **💡 hint**; the **🔑 solution** unlocks after a few attempts.
 5. **Collect XP and achievements** and keep your streak going. Want to write freely? Use the **[Sandbox](sandbox.qmd)**.
 

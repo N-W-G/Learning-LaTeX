@@ -24,7 +24,7 @@ Commands start with a **backslash** `\`. Many take an **argument** in curly brac
 
 ## Your turn
 
-The editor is on the left, the **live preview** on the right. It updates while you type.
+The editor is on the left, your **PDF** on the right. It is typeset by real pdfLaTeX and updates automatically a moment after you stop typing. (The very first time, the TeX engine is downloaded – until then you see a **quick preview**.)
 
 **Exercise 1:** Change the text in the document to `Hello, LaTeX!`
 
@@ -58,7 +58,7 @@ Hello, LaTeX!
 ```
 :::
 
-**Exercise 2: Your first real PDF.** The live preview is a quick approximation. Now let real **pdfLaTeX** typeset the document: press **▶ Compile PDF**, look at the result, then press **Check**. (The very first time, the TeX engine is downloaded – that takes a few seconds.)
+**Exercise 2: Your first real PDF.** Look at the PDF on the right – it was typeset by real **pdfLaTeX**. Zoom in on the logo: that's what typography looks like. Then press **Check**.
 
 ```{latex-exercise}
 #| label: first-pdf
@@ -75,7 +75,7 @@ has: \LaTeX || Keep the \LaTeX command – it prints the LaTeX logo.
 ```
 
 ::: {.hint}
-You don't need to change anything. Just press **▶ Compile PDF** and then **Check**.
+You don't need to change anything. Wait until the PDF appears, then press **Check**.
 :::
 
 ::: {.solution}

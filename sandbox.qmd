@@ -27,8 +27,8 @@ The famous formula is $E = mc^2$, and
 \]
 
 \begin{itemize}
-  \item Live preview on the right updates while you type.
-  \item Press \textbf{Compile PDF} for the real thing.
+  \item The PDF on the right updates when you pause typing.
+  \item Untick \textbf{Auto} to typeset only when you press Compile.
 \end{itemize}
 
 \end{document}
@@ -36,6 +36,6 @@ The famous formula is $E = mc^2$, and
 :::
 
 ::: {.callout-note collapse="true"}
-## Live preview vs. PDF
-The **live preview** is a fast approximation that runs while you type. It understands the most common commands, but not everything (for example tables with `tabular`, `figure`, `\footnote` or TikZ drawings). The **PDF** is made by real pdfLaTeX and supports common packages like `amsmath`, `graphicx`, `hyperref`, `geometry`, `booktabs`, `xcolor` and `tikz`.
+## PDF vs. quick preview
+The **PDF** is made by real pdfLaTeX and updates automatically when you pause typing. It supports common packages like `amsmath`, `graphicx`, `hyperref`, `geometry`, `booktabs`, `xcolor` and `tikz`. The **quick preview** is a fast approximation (LaTeX.js) that is shown while the TeX engine loads for the first time. It understands the most common commands, but not everything – for example tables, `figure`, `\footnote` or TikZ drawings.
 :::

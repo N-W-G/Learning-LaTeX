@@ -1,8 +1,9 @@
 /*
  * latex-exercise.js – LaTeX-Aufgaben: Editor links, Ausgabe rechts.
  *
- *  - Live-Vorschau beim Tippen mit LaTeX.js (LaTeX -> HTML, schnell, aber nur ein Teil von LaTeX)
- *  - "Compile PDF": echtes pdfLaTeX (TeX Live 2026) per WebAssembly mit Siglum (packages.siglum.org)
+ *  - PDF: echtes pdfLaTeX (TeX Live 2026, WebAssembly, Siglum) – automatisch nach jeder Tipp-Pause,
+ *    gezeichnet mit PDF.js (kein Flackern, Scroll-Position bleibt)
+ *  - Quick preview: LaTeX.js (LaTeX -> HTML) sofort beim Tippen, bis das erste PDF da ist
  *  - Prüfungen (## CHECKS ##) gegen Quelltext, Vorschau und PDF-Übersetzung
  *  - Ergebnis als Event `ctm:result` -> Fortschritt/XP über lernpfad.js
  *  - window.lpLatexSelfTest(): prüft alle Musterlösungen der Seite (für CI, tools/check_solutions.mjs)
@@ -16,18 +17,24 @@
   const SIGLUM_MODULE = `https://esm.sh/@siglum/engine@${SIGLUM_VERSION}`;
   const SIGLUM_WORKER = `https://cdn.jsdelivr.net/npm/@siglum/engine@${SIGLUM_VERSION}/src/worker.js`;
   const MONACO_BASE = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.46.0/min/';
+  const PDFJS_BASE = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+  const AUTO_DELAY = 800;          // ms Tipp-Pause bis zum automatischen PDF
+  const COMPILE_TIMEOUT = 60000;   // ms – hängende Übersetzungen abbrechen
   const CODE_KEY = 'lernpfad:latex-code:';   // + label – gespeicherter Editor-Inhalt
 
   const T = {
-    check: 'Check', reset: 'Reset', compile: '▶ Compile PDF', preview: 'Preview', pdf: 'PDF',
+    check: 'Check', reset: 'Reset', compile: '▶ Compile', compileTitle: 'Typeset the PDF now',
+    preview: 'Quick preview', pdf: 'PDF', auto: 'Auto', autoTitle: 'Update the PDF automatically while you type',
     loadingEngine: 'Loading the TeX engine… (first time only, ~20 MB)',
-    compiling: 'Compiling…', compiled: ms => `Compiled with pdfLaTeX in ${(ms / 1000).toFixed(1)} s`,
-    compileFailed: 'pdfLaTeX stopped with an error', pdfHint: 'Press “▶ Compile PDF” to typeset your document with real pdfLaTeX.',
+    compiling: 'Typesetting…', editing: 'Updating after you pause…',
+    compiled: ms => `pdfLaTeX · ${(ms / 1000).toFixed(1)} s`,
+    compileFailed: 'pdfLaTeX stopped with an error', engineFailed: 'The TeX engine could not be loaded',
+    pdfHint: 'Your PDF appears here – typeset by real pdfLaTeX.',
     allPassed: n => `All ${n} checks passed!`, somePassed: (a, n) => `${a} of ${n} checks passed`,
-    previewError: 'The live preview can’t display this yet',
-    previewUnsupported: 'This command isn’t supported by the live preview – press “▶ Compile PDF” to see the real result.',
+    previewError: 'The quick preview can’t display this',
+    previewUnsupported: 'The quick preview doesn’t know this command – the PDF tab shows the real result.',
     line: n => `line ${n}`, download: '⬇ .tex', downloadPdf: '⬇ .pdf', saved: 'Saved in this browser',
-    resetConfirm: 'Replace your code with the starting code?',
+    resetConfirm: 'Replace your code with the starting code?', timeout: 'pdfLaTeX took too long and was stopped',
   };
 
   // ---------------------------------------------------------------- Hilfsfunktionen
@@ -46,11 +53,36 @@
       ? '\\documentclass[varwidth=13cm,border=14pt]{standalone}' : '\\documentclass{article}';
     let doc = mode === 'document' ? src
       : `${cls}\n${forPdf ? '\\usepackage{amsmath}\n\\usepackage{amssymb}\n' : ''}\\begin{document}\n${src}\n\\end{document}\n`;
+    if (forPdf) doc = fixBabel(doc);
     // Ohne lmodern fehlen der Engine einzelne Schriften (z. B. das Aufzählungszeichen) -> unsichtbar ergänzen
     if (forPdf && !/\\(usepackage|RequirePackage)(\[[^\]]*\])?\{[^}]*(lmodern|fontspec|mathptmx|times|palatino|libertine|tgpagella)/.test(doc)) {
       doc = '\\RequirePackage{lmodern}\n' + doc;
     }
     return doc;
+  }
+  // Der Engine fehlen die klassischen babel-Sprachdateien (ngerman.ldf …), babels neuere ini-Sprachen
+  // sind aber dabei. Deshalb nur für die Übersetzung umschreiben – der Text im Editor bleibt Standard-LaTeX:
+  //   \usepackage[english,ngerman]{babel}  ->  \usepackage[english]{babel} + \babelprovide[import,main]{german}
+  const BABEL_INI = { ngerman: 'german', german: 'german', naustrian: 'german-austria', austrian: 'german-austria',
+    nswissgerman: 'german-switzerland', swissgerman: 'german-switzerland', french: 'french', francais: 'french',
+    spanish: 'spanish', italian: 'italian', dutch: 'dutch', portuguese: 'portuguese', polish: 'polish',
+    swedish: 'swedish', danish: 'danish', norsk: 'norwegian', finnish: 'finnish', russian: 'russian', greek: 'greek' };
+  function fixBabel(doc) {
+    return doc.replace(/\\usepackage\[([^\]]*)\]\{babel\}/, (all, opts) => {
+      const keep = [], provide = [];
+      let main = null;
+      for (let o of opts.split(',').map(x => x.trim()).filter(Boolean)) {
+        const isMain = o.startsWith('main=');
+        if (isMain) o = o.slice(5).trim();
+        if (BABEL_INI[o]) { provide.push(BABEL_INI[o]); if (isMain) main = BABEL_INI[o]; }
+        else keep.push(isMain ? 'main=' + o : o);
+      }
+      if (!provide.length) return all;
+      // babel: die zuletzt genannte Sprache ist die Hauptsprache (außer main= sagt etwas anderes)
+      if (!main && !keep.some(o => o.startsWith('main='))) main = provide[provide.length - 1];
+      return `\\usepackage[${keep.join(',')}]{babel}\n` +
+        provide.map(l => `\\babelprovide[import${l === main ? ',main' : ''}]{${l}}`).join('\n');
+    });
   }
   const wrapOffset = (mode) => mode === 'document' ? 0 : 2;   // Zeilen vor dem Nutzer-Code (Live-Vorschau)
 
@@ -117,7 +149,12 @@
       onStatus && onStatus(T.compiling);
       const t0 = performance.now();
       const doc = wrap(src, mode, true);
-      const r = await compiler.compile(doc, { engine: 'pdflatex' });
+      let timer;
+      const r = await Promise.race([compiler.compile(doc, { engine: 'pdflatex' }),
+        new Promise(res => { timer = setTimeout(() => res({ success: false, error: T.timeout, log: '', timedOut: true }), COMPILE_TIMEOUT); })]);
+      clearTimeout(timer);
+      // Hängende Engine verwerfen – die nächste Übersetzung startet eine frische
+      if (r.timedOut) { try { compiler.unload(); } catch (e) { /* egal */ } siglumPromise = null; }
       return { ok: !!r.success, pdf: r.pdf, ms: performance.now() - t0, error: r.error ? String(r.error) : '', log: r.log || '',
         cropped: /\\documentclass(\[[^\]]*\])?\{standalone\}/.test(doc) };
     });
@@ -260,58 +297,209 @@
     }
   }
 
-  // ---------------------------------------------------------------- Ausgabe-Bereich (Vorschau / PDF)
-  function buildOutput(container, preview) {
-    container.innerHTML = `
-      <div class="lx-tabs">
-        ${preview === 'live' ? `<button type="button" class="lx-tab lx-active" data-tab="preview">${T.preview}</button>` : ''}
-        <button type="button" class="lx-tab ${preview === 'live' ? '' : 'lx-active'}" data-tab="pdf">${T.pdf}</button>
-        <span class="lx-status"></span>
-      </div>
-      <div class="lx-pane lx-pane-preview" ${preview === 'live' ? '' : 'hidden'}><iframe class="lx-frame" title="${T.preview}"></iframe><div class="lx-preview-error" hidden></div></div>
-      <div class="lx-pane lx-pane-pdf" ${preview === 'live' ? 'hidden' : ''}><div class="lx-pdf-empty">${T.pdfHint}</div><iframe class="lx-pdf" title="PDF" hidden></iframe><pre class="lx-log" hidden></pre></div>`;
-    const tabs = [...container.querySelectorAll('.lx-tab')];
+  // ---------------------------------------------------------------- PDF.js (eigene PDF-Anzeige)
+  // Wie Overleaf/LaTeX Workshop: das PDF selbst zeichnen, damit Updates nicht flackern und die
+  // Scroll-Position erhalten bleibt (neues PDF erst im Hintergrund zeichnen, dann austauschen).
+  let pdfjsPromise = null;
+  function loadPdfJs() {
+    if (!pdfjsPromise) {
+      pdfjsPromise = (async () => {
+        const lib = await importWithoutAMD(PDFJS_BASE + 'build/pdf.min.mjs');
+        // Worker muss vom selben Ursprung kommen -> als Blob starten
+        const wsrc = await (await fetch(PDFJS_BASE + 'build/pdf.worker.min.mjs')).text();
+        lib.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([wsrc], { type: 'text/javascript' })), { type: 'module' });
+        return lib;
+      })();
+      pdfjsPromise.catch(() => { pdfjsPromise = null; });
+    }
+    return pdfjsPromise;
+  }
+  async function drawPdf(view, bytes, cropped) {
+    const lib = await loadPdfJs();
+    const task = lib.getDocument({ data: bytes.slice() });   // Kopie: pdf.js übernimmt den Puffer
+    const doc = await task.promise;
+    const dpr = window.devicePixelRatio || 1;
+    const avail = Math.max(200, view.clientWidth - 28);
+    const pages = document.createElement('div');
+    pages.className = 'lx-pages' + (cropped ? ' lx-pages-cropped' : '');
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const base = page.getViewport({ scale: 1 });
+      // A4-Seiten auf Spaltenbreite, zugeschnittene Schnipsel höchstens 1,8-fach vergrößert
+      const scale = cropped ? Math.min(avail / base.width, 1.8) : avail / base.width;
+      const vp = page.getViewport({ scale: scale * dpr });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+      canvas.style.width = Math.floor(vp.width / dpr) + 'px';
+      canvas.style.height = Math.floor(vp.height / dpr) + 'px';
+      await page.render({ canvasContext: canvas.getContext('2d'), canvas, viewport: vp }).promise;
+      pages.appendChild(canvas);
+    }
+    task.destroy();
+    const top = view.scrollTop;
+    view.replaceChildren(pages);
+    view.scrollTop = top;
+  }
+
+  // ---------------------------------------------------------------- Auto-PDF-Einstellung
+  const AUTO_KEY = 'lernpfad:latex-autopdf';
+  let autoPdf = true;
+  try { autoPdf = localStorage.getItem(AUTO_KEY) !== 'off'; } catch (e) { /* egal */ }
+  const benches = [];
+  function setAutoPdf(on) {
+    autoPdf = on;
+    try { localStorage.setItem(AUTO_KEY, on ? 'on' : 'off'); } catch (e) { /* egal */ }
+    benches.forEach(b => b.syncAuto());
+  }
+
+  // ---------------------------------------------------------------- Werkbank (Editor + Ausgabe)
+  // Gemeinsam für Aufgaben und Sandbox. Ausgabe:
+  //  - "PDF": echtes pdfLaTeX, automatisch neu nach einer Tipp-Pause (AUTO_DELAY), mit PDF.js gezeichnet
+  //  - "Quick preview": LaTeX.js, sofort beim Tippen – sichtbar, solange es noch kein PDF gibt
+  async function createWorkbench(el, { mode, preview, height, starter, storageKey, onChange }) {
+    let saved = null;
+    try { saved = localStorage.getItem(storageKey); } catch (e) { /* egal */ }
+    const live = preview === 'live';
+    el.insertAdjacentHTML('beforeend', `
+      <div class="lx-grid">
+        <div class="lx-editor"></div>
+        <div class="lx-output" style="height:${height}px">
+          <div class="lx-tabs">
+            <button type="button" class="lx-tab" data-tab="pdf">${T.pdf}</button>
+            ${live ? `<button type="button" class="lx-tab" data-tab="preview">${T.preview}</button>` : ''}
+            <span class="lx-status"></span>
+            <label class="lx-auto" title="${T.autoTitle}"><input type="checkbox"> ${T.auto}</label>
+            <button type="button" class="lx-tab lx-compile" title="${T.compileTitle}">${T.compile}</button>
+          </div>
+          <div class="lx-pane lx-pane-pdf">
+            <div class="lx-pdfview"><div class="lx-pdf-empty">${T.pdfHint}</div></div>
+            <div class="lx-msg" hidden></div>
+          </div>
+          ${live ? `<div class="lx-pane lx-pane-preview" hidden><iframe class="lx-frame" title="${T.preview}"></iframe><div class="lx-msg lx-preview-error" hidden></div></div>` : ''}
+        </div>
+      </div>`);
+    const out = el.querySelector('.lx-output');
+    const q = s => out.querySelector(s);
+    const tabs = [...out.querySelectorAll('.lx-tab[data-tab]')];
+    let userTab = null;    // hat der Nutzer selbst einen Tab gewählt?
     const show = (tab) => {
       tabs.forEach(b => b.classList.toggle('lx-active', b.dataset.tab === tab));
-      container.querySelector('.lx-pane-preview').hidden = tab !== 'preview';
-      container.querySelector('.lx-pane-pdf').hidden = tab !== 'pdf';
+      q('.lx-pane-pdf').hidden = tab !== 'pdf';
+      if (live) q('.lx-pane-preview').hidden = tab !== 'preview';
     };
-    tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
-    let pdfUrl = null;
+    tabs.forEach(b => b.addEventListener('click', () => { userTab = b.dataset.tab; show(userTab); }));
+    const status = (t, busy) => { q('.lx-status').textContent = t || ''; out.classList.toggle('lx-busy', !!busy); };
+
+    // --- Quick preview (LaTeX.js)
+    let editor;
+    const renderQuick = async (code) => {
+      if (!live) return;
+      const res = await renderLive(code, mode);
+      const err = q('.lx-preview-error');
+      if (res.ok) { q('.lx-frame').srcdoc = res.html; err.hidden = true; }
+      else {
+        err.hidden = false;
+        err.innerHTML = res.unsupported
+          ? `<strong>${T.previewUnsupported}</strong><br><code>${esc(res.error)}</code>`
+          : `<strong>${T.previewError}${res.line ? ` (${T.line(res.line)})` : ''}:</strong> <code>${esc(res.error)}</code>`;
+      }
+      // Editor-Markierung nur, wenn es kein PDF-Ergebnis gibt (das echte LaTeX hat Vorrang)
+      if (!last) editor.mark(res.ok ? null : res.line, res.error);
+    };
+
+    // --- echtes PDF (Siglum), immer nur der neueste Stand
+    let last = null;          // { code, res } der letzten fertigen Übersetzung
+    let running = null;       // laufende Übersetzung (Promise)
+    let wanted = false;       // während der Übersetzung wurde weiter getippt
+    const msg = q('.lx-pane-pdf .lx-msg');
+    async function compileNow() {
+      if (running) { wanted = true; return running; }
+      const code = editor.get();
+      running = (async () => {
+        try {
+          const res = await compilePdf(code, mode, t => status(t, true));
+          last = { code, res };
+          if (res.ok) {
+            await drawPdf(q('.lx-pdfview'), res.pdf, res.cropped);
+            msg.hidden = true;
+            status(T.compiled(res.ms));
+            editor.mark(null);
+          } else {
+            // letztes gutes PDF stehen lassen, Fehler darüber einblenden
+            const ex = logExcerpt(res.log);
+            const lineM = ex.match(/^l\.(\d+)/m) || String(res.error).match(/document\.tex:(\d+):/);
+            msg.hidden = false;
+            msg.innerHTML = `<strong>${T.compileFailed}</strong><code>${esc(res.error)}</code><pre>${esc(ex)}</pre>`;
+            status(T.compileFailed);
+            if (lineM) editor.mark(Math.max(1, +lineM[1] - pdfOffset(code, mode)), String(res.error));
+          }
+          if (!userTab || (userTab === 'preview' && !live)) show('pdf');
+          return res;
+        } catch (e) {
+          status(`${T.engineFailed}: ${e.message || e}`);
+          return { ok: false, error: String(e.message || e), log: '' };
+        } finally {
+          running = null;
+          if (wanted) { wanted = false; if (editor.get() !== code) compileNow(); }
+        }
+      })();
+      return running;
+    }
+    // Ergebnis für den aktuellen Code (für Checks): vorhandenes verwenden oder neu übersetzen
+    const pdfForCurrent = async () => {
+      if (running) await running;
+      return last && last.code === editor.get() ? last.res : compileNow();
+    };
+    const autoCompile = debounce(() => { if (autoPdf) compileNow(); }, AUTO_DELAY);
+
+    const persist = debounce((code) => { try { localStorage.setItem(storageKey, code); } catch (e) { /* egal */ } }, 400);
+    const quick = debounce(renderQuick, 200);
+    editor = await createEditor(el.querySelector('.lx-editor'), saved ?? starter, height, (code) => {
+      quick(code); persist(code); autoCompile();
+      if (last && last.code !== code && autoPdf) status(T.editing);
+      onChange && onChange(code);
+    });
+
+    // Startzustand: ohne PDF die Schnellvorschau zeigen
+    show(live ? 'preview' : 'pdf');
+    renderQuick(editor.get());
+
+    // Auto-Schalter und Knopf
+    const autoBox = q('.lx-auto input');
+    const bench = {
+      syncAuto() { autoBox.checked = autoPdf; q('.lx-compile').hidden = autoPdf; },
+    };
+    autoBox.addEventListener('change', () => setAutoPdf(autoBox.checked));
+    q('.lx-compile').addEventListener('click', () => compileNow());
+    bench.syncAuto();
+    benches.push(bench);
+
+    // Erstes PDF erst, wenn die Aufgabe sichtbar wird (spart Rechenzeit bei langen Seiten)
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting)) { io.disconnect(); if (autoPdf) compileNow(); }
+      }, { rootMargin: '200px' });
+      io.observe(el);
+    }
+    // Neu zeichnen, wenn sich die Breite ändert (Seitenleisten ein-/ausgeklappt)
+    let lastWidth = 0;
+    new ResizeObserver(debounce(() => {
+      const w = q('.lx-pdfview').clientWidth;
+      if (last && last.res.ok && Math.abs(w - lastWidth) > 8) drawPdf(q('.lx-pdfview'), last.res.pdf, last.res.cropped);
+      lastWidth = w;
+    }, 200)).observe(out);
+
     return {
-      show,
-      status: (t) => { container.querySelector('.lx-status').textContent = t || ''; },
-      setPreview(res) {
-        const err = container.querySelector('.lx-preview-error');
-        if (res.ok) {
-          container.querySelector('.lx-frame').srcdoc = res.html;
-          err.hidden = true;
-        } else {
-          // letzte gültige Vorschau stehen lassen, Fehler darunter einblenden
-          err.hidden = false;
-          err.innerHTML = res.unsupported
-            ? `<strong>${T.previewUnsupported}</strong><br><code>${esc(res.error)}</code>`
-            : `<strong>${T.previewError}${res.line ? ` (${T.line(res.line)})` : ''}:</strong> <code>${esc(res.error)}</code>`;
-        }
-      },
-      setPdf(res) {
-        const frame = container.querySelector('.lx-pdf');
-        const log = container.querySelector('.lx-log');
-        container.querySelector('.lx-pdf-empty').hidden = true;
-        if (res.ok) {
-          if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-          pdfUrl = URL.createObjectURL(new Blob([res.pdf], { type: 'application/pdf' }));
-          // zugeschnittene Seite ganz zeigen, A4-Seiten auf Spaltenbreite
-          frame.src = pdfUrl + '#toolbar=0&navpanes=0&view=' + (res.cropped ? 'Fit' : 'FitH');
-          frame.hidden = false; log.hidden = true;
-        } else {
-          log.hidden = false;
-          log.textContent = `${T.compileFailed}:\n\n${res.error}\n\n${logExcerpt(res.log)}`;
-        }
-        show('pdf');
-      },
-      pdfUrl: () => pdfUrl,
+      editor, compileNow, pdfForCurrent,
+      lastPdf: () => last && last.res.ok ? last.res.pdf : null,
+      reset: () => editor.set(starter),
     };
+  }
+  // Zeilen, die wrap() vor den Nutzer-Code setzt (für Fehlermarkierungen aus dem pdfLaTeX-Log)
+  function pdfOffset(code, mode) {
+    const doc = wrap(code, mode, true);
+    const i = doc.indexOf(code);
+    return i > 0 ? doc.slice(0, i).split('\n').length - 1 : 0;
   }
 
   // ---------------------------------------------------------------- Aufgabe
@@ -320,57 +508,24 @@
     const data = JSON.parse(el.querySelector('.lx-data').textContent);
     const id = el.dataset.ctmId, mode = el.dataset.mode, preview = el.dataset.preview;
     const height = +el.dataset.height || 260;
-    let saved = null;
-    try { saved = localStorage.getItem(CODE_KEY + id); } catch (e) { /* egal */ }
+    const bench = await createWorkbench(el, { mode, preview, height, starter: data.starter, storageKey: CODE_KEY + id });
     el.insertAdjacentHTML('beforeend', `
-      <div class="lx-grid">
-        <div class="lx-editor"></div>
-        <div class="lx-output" style="height:${height}px"></div>
-      </div>
       <div class="lx-buttons">
         <button type="button" class="btn btn-primary lx-check">${T.check}</button>
-        <button type="button" class="btn btn-light lx-compile">${T.compile}</button>
         <button type="button" class="btn btn-light lx-reset">${T.reset}</button>
       </div>
       <div class="lx-result" aria-live="polite"></div>`);
-    const out = buildOutput(el.querySelector('.lx-output'), preview);
     const resultBox = el.querySelector('.lx-result');
-    let lastPdf = null;
-    const refresh = debounce(async (code) => {
-      if (preview !== 'live') return;
-      const res = await renderLive(code, mode);
-      out.setPreview(res);
-      editor.mark(res.ok ? null : res.line, res.error);
-    }, 250);
-    const persist = debounce((code) => { try { localStorage.setItem(CODE_KEY + id, code); } catch (e) { /* egal */ } }, 400);
-    const editor = await createEditor(el.querySelector('.lx-editor'), saved ?? data.starter, height, (code) => { lastPdf = null; refresh(code); persist(code); });
-    refresh(editor.get());
-
-    const compile = async () => {
-      const btn = el.querySelector('.lx-compile');
-      btn.disabled = true;
-      try {
-        const res = await compilePdf(editor.get(), mode, out.status);
-        out.status(res.ok ? T.compiled(res.ms) : T.compileFailed);
-        out.setPdf(res);
-        lastPdf = res;
-        return res;
-      } catch (e) {
-        out.status(String(e.message || e));
-        return { ok: false, error: String(e.message || e), log: '' };
-      } finally { btn.disabled = false; }
-    };
-    el.querySelector('.lx-compile').addEventListener('click', compile);
     el.querySelector('.lx-reset').addEventListener('click', () => {
-      if (editor.get() !== data.starter && !confirm(T.resetConfirm)) return;
-      editor.set(data.starter);
+      if (bench.editor.get() !== data.starter && !confirm(T.resetConfirm)) return;
+      bench.reset();
       resultBox.innerHTML = '';
     });
     el.querySelector('.lx-check').addEventListener('click', async () => {
       const btn = el.querySelector('.lx-check');
       btn.disabled = true;
       try {
-        const results = await runChecks(data.checks, editor.get(), mode, { compile: () => lastPdf ? Promise.resolve(lastPdf) : compile() });
+        const results = await runChecks(data.checks, bench.editor.get(), mode, { compile: bench.pdfForCurrent });
         const passed = results.filter(r => r.ok).length;
         const all = passed === results.length;
         resultBox.innerHTML = `<div class="lx-summary ${all ? 'lx-ok' : 'lx-fail'}">${all ? '✅ ' + T.allPassed(results.length) : '❌ ' + T.somePassed(passed, results.length)}</div>` +
@@ -384,40 +539,24 @@
   // ---------------------------------------------------------------- Spielwiese (Sandbox)
   async function setupSandbox(el) {
     const data = JSON.parse(el.querySelector('.lx-data').textContent);
-    const KEY = CODE_KEY + '__sandbox';
-    let saved = null;
-    try { saved = localStorage.getItem(KEY); } catch (e) { /* egal */ }
     const height = +el.dataset.height || 560;
     el.insertAdjacentHTML('beforeend', `
       <div class="lx-buttons lx-sandbox-bar">
-        <button type="button" class="btn btn-primary lx-compile">${T.compile}</button>
         <button type="button" class="btn btn-light lx-dl-tex">${T.download}</button>
-        <button type="button" class="btn btn-light lx-dl-pdf" disabled>${T.downloadPdf}</button>
+        <button type="button" class="btn btn-light lx-dl-pdf">${T.downloadPdf}</button>
         <button type="button" class="btn btn-light lx-reset">${T.reset}</button>
         <span class="lx-saved">${T.saved}</span>
-      </div>
-      <div class="lx-grid lx-grid-sandbox">
-        <div class="lx-editor"></div>
-        <div class="lx-output" style="height:${height}px"></div>
       </div>`);
-    const out = buildOutput(el.querySelector('.lx-output'), 'live');
-    const refresh = debounce(async (code) => { out.setPreview(await renderLive(code, 'document')); }, 300);
-    const persist = debounce((code) => { try { localStorage.setItem(KEY, code); } catch (e) { /* egal */ } }, 400);
-    const editor = await createEditor(el.querySelector('.lx-editor'), saved ?? data.starter, height, (code) => { refresh(code); persist(code); });
-    refresh(editor.get());
-    el.querySelector('.lx-compile').addEventListener('click', async (ev) => {
-      ev.target.disabled = true;
-      try {
-        const res = await compilePdf(editor.get(), 'document', out.status);
-        out.status(res.ok ? T.compiled(res.ms) : T.compileFailed);
-        out.setPdf(res);
-        el.querySelector('.lx-dl-pdf').disabled = !res.ok;
-      } catch (e) { out.status(String(e.message || e)); } finally { ev.target.disabled = false; }
-    });
+    el.classList.add('lx-sandbox');
+    const bench = await createWorkbench(el, { mode: 'document', preview: 'live', height, starter: data.starter, storageKey: CODE_KEY + '__sandbox' });
     const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
-    el.querySelector('.lx-dl-tex').addEventListener('click', () => download(new Blob([editor.get()], { type: 'text/x-tex' }), 'document.tex'));
-    el.querySelector('.lx-dl-pdf').addEventListener('click', async () => { const u = out.pdfUrl(); if (u) download(await (await fetch(u)).blob(), 'document.pdf'); });
-    el.querySelector('.lx-reset').addEventListener('click', () => { if (confirm(T.resetConfirm)) editor.set(data.starter); });
+    el.querySelector('.lx-dl-tex').addEventListener('click', () => download(new Blob([bench.editor.get()], { type: 'text/x-tex' }), 'document.tex'));
+    el.querySelector('.lx-dl-pdf').addEventListener('click', async () => {
+      const res = await bench.pdfForCurrent();
+      const pdf = res && res.ok ? res.pdf : bench.lastPdf();
+      if (pdf) download(new Blob([pdf], { type: 'application/pdf' }), 'document.pdf');
+    });
+    el.querySelector('.lx-reset').addEventListener('click', () => { if (confirm(T.resetConfirm)) bench.reset(); });
   }
 
   // ---------------------------------------------------------------- Selbsttest (CI)

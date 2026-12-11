@@ -6,7 +6,7 @@ description: "Tables with tabular, column alignment, lines, booktabs and floatin
 toc: false
 ---
 
-Tables in LaTeX look intimidating at first, but they follow a simple pattern: columns are separated by `&`, rows end with `\\`. The live preview can't show tables, so every exercise here uses the real **PDF**.
+Tables in LaTeX look intimidating at first, but they follow a simple pattern: columns are separated by `&`, rows end with `\\`. The quick preview can't show tables, so every exercise here shows only the real **PDF**.
 
 ::: {#lp-this-module}
 :::

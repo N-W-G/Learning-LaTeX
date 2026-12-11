@@ -5,7 +5,7 @@ engine: markdown
 ---
 
 ::: {.callout-note}
-The commands in this lesson only work in the real PDF. Use **▶ Compile PDF**.
+The commands in this lesson only work in the real PDF, not in the quick preview.
 :::
 
 ## Footnotes

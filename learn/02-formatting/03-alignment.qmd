@@ -59,7 +59,7 @@ It was a bright cold day in April.
 ```
 :::
 
-**Exercise 2:** A letter: put the place and date `Berlin, 1 May 2026` on the **right**, keep the greeting normal. Then make the whole thing **compile** with real pdfLaTeX.
+**Exercise 2:** A letter: put the place and date `Berlin, 1 May 2026` on the **right**, keep the greeting normal. The PDF must compile without errors.
 
 ```{latex-exercise}
 #| label: align-letter
@@ -76,7 +76,7 @@ compiles
 ```
 
 ::: {.hint}
-Use `\begin{flushright}` … `\end{flushright}` around the first line, then press **▶ Compile PDF** and **Check**.
+Use `\begin{flushright}` … `\end{flushright}` around the first line, wait for the PDF, then press **Check**.
 :::
 
 ::: {.solution}

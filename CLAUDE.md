@@ -16,22 +16,27 @@ Git-Regeln (Account N-W-G, selbst pushen, keine Attribution): siehe `../CLAUDE.m
 | `scripts/build_course.py` | pre-render → `course.json` (erkennt `{py-exercise}` und `{latex-exercise}`) |
 | `tools/check_solutions.mjs` | CI: jede Musterlösung besteht ihre Checks (Headless-Chrome, kein npm) |
 
-## Engines (Hybrid)
+## Engines
 
-- **LaTeX.js 0.13.2** (jsDelivr, ES-Modul) für die Live-Vorschau. Kann: Text, Formatierung, Gliederung,
-  `\maketitle`, `\tableofcontents`, Listen, Sonderzeichen, Mathe mit `$…$`/`\[…\]` (KaTeX), `\label/\ref`.
-  Kann **nicht**: `tabular`, `equation`, `align`, `figure`, `\footnote`, `verbatim`, `\usepackage` im Body.
-  → Solche Aufgaben mit `#| preview: pdf` und Check `compiles` + Quelltext-Checks.
-- **Siglum 0.2.2** (`esm.sh` + Worker von jsDelivr als Blob) für echtes pdfLaTeX (TeX Live 2026).
-  Laufzeitdateien kommen von `packages.siglum.org` (fremder Dienst!). Erster Start ~4 s, danach ~0,1–0,7 s.
-  - Ohne `lmodern` fehlt die Schrift `tcrm1000` (z. B. Aufzählungspunkt) → `wrap()` stellt automatisch
-    `\RequirePackage{lmodern}` voran.
-  - `babel` mit `german`/`ngerman` fehlt im Bundle (Stand 12/2026). amsmath, tikz, hyperref, geometry,
-    graphicx, booktabs, xcolor funktionieren.
-- Monaco 0.46 (wie python). **Wichtig:** ES-Module mit UMD-Teilen (LaTeX.js, Siglum) nur über
-  `importWithoutAMD()` laden, sonst Fehler „Can only have one anonymous define call“.
+- **PDF (Hauptansicht):** echtes pdfLaTeX via **Siglum 0.2.2** (`esm.sh` + Worker von jsDelivr als Blob),
+  TeX Live 2026, Laufzeitdateien von `packages.siglum.org` (fremder Dienst!). Wie bei Overleaf/texbrain:
+  **automatisch 800 ms nach der letzten Eingabe** (Schalter „Auto“, localStorage `lernpfad:latex-autopdf`),
+  immer nur der neueste Stand; erstes PDF erst, wenn die Aufgabe sichtbar wird (IntersectionObserver).
+  Gezeichnet mit **PDF.js 6.5** (Canvas, im Hintergrund rendern, dann tauschen → kein Flackern, Scroll bleibt).
+  Bei Fehlern bleibt das letzte gute PDF stehen, Meldung darüber. Zeitlimit 60 s, danach Engine neu.
+- **Quick preview:** LaTeX.js 0.13.2 – nur sichtbar, bis das erste PDF da ist (oder per Tab). Wird außerdem
+  für die Checks `output`/`no-output`/`element` benutzt. Kann **nicht**: `tabular`, `equation`, `align`,
+  `figure`, `ootnote`, `verbatim` → solche Aufgaben `#| preview: pdf`.
+- `wrap()` (nur für die PDF-Übersetzung, Editor-Text bleibt unverändert):
+  - Body-Modus ohne Abschnitte/Titel/Fußnoten/Gleitobjekte → `standalone`-Klasse (zugeschnittenes PDF).
+  - stellt `\RequirePackage{lmodern}` voran (sonst fehlt Schrift `tcrm1000`, z. B. Aufzählungspunkt).
+  - `fixBabel()`: der Engine fehlen die klassischen babel-`.ldf` (ngerman, french …) → wird zu
+    `abelprovide[import,main]{german}` umgeschrieben (babels ini-Sprachen sind vorhanden).
+- Monaco 0.46. Nach dem Laden wird `define.amd` entfernt; ES-Module mit UMD-Teilen zusätzlich über
+  `importWithoutAMD()` laden – sonst „Can only have one anonymous define call“.
 - Mit `engine: markdown` heißt die Codeblock-Klasse wörtlich `{latex-exercise}` (Filter prüft beides).
 - LaTeX.js setzt Ligaturen (ﬀ, ﬁ) → Ausgabetexte werden vor Checks per NFKC normalisiert.
+- Debug-Helfer im Browser: `lpLatexCompile(src, mode)`, `lpLatexRender(src, mode)`, `lpLatexWrap`, `lpLatexSelfTest()`.
 
 ## Befehle
 
