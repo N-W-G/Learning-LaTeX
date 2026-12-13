@@ -46,6 +46,7 @@
       similar: 'New exercise:', similarDir: { easier: 'Easier', same: 'Similar', harder: 'Harder' },
       similarTitle: { easier: 'Let the AI create an easier exercise like this one', same: 'Let the AI create a similar exercise', harder: 'Let the AI create a harder exercise' },
       genWorking: 'Creating and checking a new exercise…', genCancel: 'Cancel', genRemove: 'Remove', genTag: 'Generated',
+      fbNeedsCode: 'Write some code of your own first – then the AI can give you feedback on it.',
       genSettings: 'AI settings', genNeedsApi: 'Choose "Direct API" in the AI settings and enter your API key.',
       genUnavailable: 'AI exercises are not available on this page.', genFailed: 'The AI could not create a working exercise. Please try again.',
       showNav: 'Show navigation', hideNav: 'Hide navigation', showToc: 'Show table of contents', hideToc: 'Hide table of contents',
@@ -71,6 +72,7 @@
       similar: 'Neue Aufgabe:', similarDir: { easier: 'Leichter', same: 'Ähnlich', harder: 'Schwerer' },
       similarTitle: { easier: 'Die KI erstellt eine leichtere Aufgabe dieser Art', same: 'Die KI erstellt eine ähnliche Aufgabe', harder: 'Die KI erstellt eine schwerere Aufgabe' },
       genWorking: 'Neue Aufgabe wird erstellt und geprüft …', genCancel: 'Abbrechen', genRemove: 'Entfernen', genTag: 'Erzeugt',
+      fbNeedsCode: 'Schreib zuerst eigenen Code – dann kann die KI dir Feedback dazu geben.',
       genSettings: 'KI-Einstellungen', genNeedsApi: 'Wähle in den KI-Einstellungen „Direct API“ und trage deinen API-Schlüssel ein.',
       genUnavailable: 'KI-Aufgaben sind auf dieser Seite nicht verfügbar.', genFailed: 'Die KI konnte keine funktionierende Aufgabe erstellen. Bitte noch einmal versuchen.',
       showNav: 'Navigation einblenden', hideNav: 'Navigation ausblenden', showToc: 'Inhaltsverzeichnis einblenden', hideToc: 'Inhaltsverzeichnis ausblenden',
@@ -415,6 +417,7 @@
         <details><summary>🔑 ${T.solution}</summary><pre><code>${esc(gen.solution)}</code></pre></details>
       </div>`;
     card.querySelector('.lp-gen-close').onclick = () => card.remove();
+    genStarters[`py-exercise-gen-${n}`] = gen.starter;
     await window.PyExerciseLocal.ready;
     await window.PyExerciseLocal.setup({
       id: `gen-${n}`, label: `gen-${c.id}-${n}`, storeId: `gen:${c.id}:${n}`, save: false, source: '',
@@ -425,6 +428,41 @@
       policySelection: { exercise: '', name: '' },
     });
   }
+
+  // ---------------------------------------------------------------- Feedback erst mit eigenem Code
+  // Fängt Klicks auf den Feedback-Knopf von py-exercise ab (Capture-Phase, vor ctm-libs), solange
+  // im Editor nur der Startcode steht: keine KI-Anfrage, nur ein kurzer Hinweis.
+  const genStarters = {};   // Zellen-ID -> Startcode der erzeugten Aufgaben
+  function meaningful(code) {
+    return String(code || '').split('\n').map(l => l.replace(/#.*$/, '').trim()).filter(Boolean).join('\n');
+  }
+  document.addEventListener('click', (event) => {
+    const btn = event.target.closest && event.target.closest('.py-exercise-feedback');
+    if (!btn) return;
+    const cell = btn.closest('.py-exercise-cell');
+    if (!cell || !window.monaco) return;
+    const editor = monaco.editor.getEditors().find(e => cell.contains(e.getDomNode()));
+    if (!editor) return;
+    const data = (window.__pyExercises || []).find(e => `py-exercise-${e.id}` === cell.id);
+    const starter = data ? data.starter : genStarters[cell.id];
+    if (starter == null) return;
+    if (meaningful(editor.getValue()) !== meaningful(starter)) {
+      cell.querySelector('.lp-fb-note')?.remove();
+      return;
+    }
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    let note = cell.querySelector('.lp-fb-note');
+    if (!note) {
+      note = document.createElement('div');
+      note.className = 'lp-fb-note';
+      note.setAttribute('role', 'status');
+      btn.closest('.py-exercise-buttons').after(note);
+    }
+    note.textContent = `✏️ ${T.fbNeedsCode}`;
+    clearTimeout(note.timer);
+    note.timer = setTimeout(() => note.remove(), 6000);
+  }, true);
 
   function openHelp(c, item) {
     const r = rec(c.id);
