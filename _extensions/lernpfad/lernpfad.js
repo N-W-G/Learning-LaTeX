@@ -43,6 +43,11 @@
       firstTry: 'First try', attempts: n => `${n} attempt${n === 1 ? '' : 's'}`,
       less: 'less', more: 'more', activity: 'Activity',
       ranks: ['Newcomer', 'Explorer', 'Scripter', 'Coder', 'Pythonista', 'Guru'],
+      similar: 'New exercise:', similarDir: { easier: 'Easier', same: 'Similar', harder: 'Harder' },
+      similarTitle: { easier: 'Let the AI create an easier exercise like this one', same: 'Let the AI create a similar exercise', harder: 'Let the AI create a harder exercise' },
+      genWorking: 'Creating and checking a new exercise…', genCancel: 'Cancel', genRemove: 'Remove', genTag: 'Generated',
+      genSettings: 'AI settings', genNeedsApi: 'Choose "Direct API" in the AI settings and enter your API key.',
+      genUnavailable: 'AI exercises are not available on this page.', genFailed: 'The AI could not create a working exercise. Please try again.',
       showNav: 'Show navigation', hideNav: 'Hide navigation', showToc: 'Show table of contents', hideToc: 'Hide table of contents',
     },
     de: {
@@ -63,6 +68,11 @@
       firstTry: 'Erster Versuch', attempts: n => `${n} Versuch${n === 1 ? '' : 'e'}`,
       less: 'weniger', more: 'mehr', activity: 'Aktivität',
       ranks: ['Neuling', 'Entdecker', 'Skripter', 'Coder', 'Pythonista', 'Guru'],
+      similar: 'Neue Aufgabe:', similarDir: { easier: 'Leichter', same: 'Ähnlich', harder: 'Schwerer' },
+      similarTitle: { easier: 'Die KI erstellt eine leichtere Aufgabe dieser Art', same: 'Die KI erstellt eine ähnliche Aufgabe', harder: 'Die KI erstellt eine schwerere Aufgabe' },
+      genWorking: 'Neue Aufgabe wird erstellt und geprüft …', genCancel: 'Abbrechen', genRemove: 'Entfernen', genTag: 'Erzeugt',
+      genSettings: 'KI-Einstellungen', genNeedsApi: 'Wähle in den KI-Einstellungen „Direct API“ und trage deinen API-Schlüssel ein.',
+      genUnavailable: 'KI-Aufgaben sind auf dieser Seite nicht verfügbar.', genFailed: 'Die KI konnte keine funktionierende Aufgabe erstellen. Bitte noch einmal versuchen.',
       showNav: 'Navigation einblenden', hideNav: 'Navigation ausblenden', showToc: 'Inhaltsverzeichnis einblenden', hideToc: 'Inhaltsverzeichnis ausblenden',
     },
   };
@@ -180,7 +190,7 @@
   // ---------------------------------------------------------------- Ergebnis-Events
   document.addEventListener('ctm:result', (event) => {
     const d = event.detail || {};
-    if (!d.id || d.status === 'invalid') return;
+    if (!d.id || d.status === 'invalid' || String(d.id).startsWith('gen:')) return;   // erzeugte Aufgaben zählen nicht
     const r = rec(d.id);
     if (r.solved) { refreshAll(); return; }   // schon gelöst: nichts mehr zu vergeben
     r.attempts++;
@@ -242,6 +252,7 @@
         item.el.prepend(label);
         panels.appendChild(item.el);
       }
+      similarButtons(c, bar);
       const meta = document.createElement('span');
       meta.className = 'lp-ex-meta';
       bar.appendChild(meta);
@@ -249,8 +260,172 @@
       c.items = items;
       c.el.after(bar);
       bar.after(panels);
+      if (c.genBox) panels.after(c.genBox);
     });
   }
+  // ---------------------------------------------------------------- Ähnliche Aufgabe (KI)
+  // Nur für py-exercise. Die KI (Anbieter/Schlüssel aus dem Feedback-Zahnrad von ctm-libs) schreibt
+  // eine neue Aufgabe samt Tests und Musterlösung. Die Seite prüft vorher unsichtbar, dass die
+  // Musterlösung alle Tests besteht und der Startcode nicht; sonst ein Korrekturversuch.
+  // Erzeugte Aufgaben zählen nicht für Fortschritt/XP (IDs beginnen mit "gen:").
+  let genCount = 0;
+  function similarButtons(c, bar) {
+    if (!c.el.classList.contains('py-exercise-cell')) return;
+    const data = (window.__pyExercises || []).find(e => (e.storeId || e.label) === c.id);
+    if (!data) return;
+    c.data = data;
+    c.lastGen = null;
+    const wrap = document.createElement('span');
+    wrap.className = 'lp-similar';
+    wrap.innerHTML = `<span class="lp-similar-label">✨ ${T.similar}</span>`;
+    c.genBtns = [];
+    for (const dir of ['easier', 'same', 'harder']) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'lp-help-btn lp-similar-btn';
+      b.textContent = T.similarDir[dir];
+      b.title = T.similarTitle[dir];
+      b.addEventListener('click', () => generateSimilar(c, dir));
+      wrap.appendChild(b);
+      c.genBtns.push(b);
+    }
+    bar.appendChild(wrap);
+    c.genBox = document.createElement('div');
+    c.genBox.className = 'lp-gen-box';
+  }
+
+  const GEN_SYSTEM = [
+    'You write short Python practice exercises for a step-by-step beginner course.',
+    'Reply with one JSON object only (no prose, no code fences) with exactly these string keys:',
+    '"title" (at most 6 words), "task" (Markdown, 1-4 sentences; say exactly what to print or which function to write, with example values),',
+    '"starter" (starter code: comments and maybe given variables; it must NOT solve the task), "solution" (a complete, clean reference solution),',
+    '"tests" (Python assert statements, each with a helpful message: assert condition, "message"), "hint" (one sentence that helps without giving the solution).',
+    'Rules: the tests run after the learner\'s code in the same namespace; everything the code printed is available as the string _output.',
+    'Test functions by calling them. Use 2-5 tests. Everything must be deterministic: no input(), no files, no network, no randomness.',
+    'Use only Python features the course has taught up to this lesson (see the lesson text and the original exercise).',
+    'The new exercise must practise the same idea as the original but must not copy it or any example from the lesson.',
+    'Write the title, task and hint in the language of the lesson text.',
+  ].join('\n');
+  const GEN_DIR = {
+    easier: 'Make it EASIER than the reference exercise: fewer steps, simpler data or more guidance in the starter code.',
+    same: 'Keep the SAME difficulty and concept as the reference exercise, with a fresh context and different values.',
+    harder: 'Make it HARDER than the reference exercise by one natural step (one more condition, step or edge case), still within what the course has taught.',
+  };
+  function parseGen(text) {
+    const m = String(text).match(/\{[\s\S]*\}/);
+    if (!m) return null;
+    try {
+      const o = JSON.parse(m[0]);
+      for (const k of ['title', 'task', 'starter', 'solution', 'tests']) if (typeof o[k] !== 'string' || !o[k].trim()) return null;
+      if (typeof o.hint !== 'string') o.hint = '';
+      return o;
+    } catch (e) { return null; }
+  }
+  async function verifyGen(o) {
+    const PX = window.PyExerciseLocal;
+    const sol = await PX.run(o.solution, o.tests);
+    const failed = (sol.tests || []).filter(t => !t.passed);
+    if (sol.student_error) return `The reference solution raised an error:\n${String(sol.student_error).slice(-800)}`;
+    if (!(sol.tests || []).length) return 'The tests contain no assert statements.';
+    if (failed.length) return `The reference solution fails ${failed.length} test(s): ${failed.map(t => t.message).join(' | ').slice(0, 800)}`;
+    const st = await PX.run(o.starter, o.tests);
+    if (!st.student_error && (st.tests || []).length && (st.tests || []).every(t => t.passed)) return 'The starter code already passes all tests; it must not solve the task.';
+    return '';
+  }
+  async function generateSimilar(c, dir) {
+    const AI = window.AIFeedback, PX = window.PyExerciseLocal;
+    const card = document.createElement('div');
+    card.className = 'lp-gen-card';
+    c.genBox.prepend(card);
+    const status = (html, cls = '') => { card.innerHTML = `<div class="lp-gen-status ${cls}">${html}</div>`; };
+    const fail = (msg, settings) => {
+      status(`<span>⚠️ ${esc(msg)}</span>`, 'lp-gen-error');
+      const row = card.querySelector('.lp-gen-status');
+      if (settings && AI && AI.openSettings) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'lp-help-btn'; b.textContent = `⚙ ${T.genSettings}`;
+        b.onclick = () => AI.openSettings();
+        row.appendChild(b);
+      }
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'lp-gen-close'; x.textContent = '✕'; x.title = T.genRemove;
+      x.onclick = () => card.remove();
+      row.appendChild(x);
+    };
+    if (!AI || !AI.getClient || !PX) { fail(T.genUnavailable); return; }
+    const controller = new AbortController();
+    status(`<span class="lp-gen-spinner"></span><span>${T.genWorking}</span>`);
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'lp-help-btn'; cancel.textContent = T.genCancel;
+    cancel.onclick = () => controller.abort();
+    card.querySelector('.lp-gen-status').appendChild(cancel);
+    c.genBtns.forEach(b => { b.disabled = true; });
+    try {
+      let client;
+      try {
+        const cfg = AI.loadConfig();
+        if (cfg.mode !== 'api') throw Object.assign(new Error(T.genNeedsApi), { code: 'CONFIGURATION' });
+        client = AI.getClient();
+      } catch (e) { throw Object.assign(e, { code: e.code || 'CONFIGURATION' }); }
+      const main = document.querySelector('main.content') || document.body;
+      const lesson = (document.title + '\n' + main.innerText).replace(/\n{3,}/g, '\n\n').slice(0, 6000);
+      const ref = c.lastGen || { task: c.data.task, starter: c.data.starter, tests: c.data.tests };
+      const user = [
+        '## Lesson text (what the learner has seen)', lesson,
+        '## Original exercise of this lesson', `Task: ${c.data.task}`, `Starter:\n${c.data.starter}`, `Tests:\n${c.data.tests}`,
+        c.lastGen ? `## Reference exercise (the learner's previously generated one)\nTask: ${ref.task}\nTests:\n${ref.tests}` : '',
+        '## What to do', GEN_DIR[dir] + (c.lastGen ? ' Compare with the reference exercise above.' : ' The reference exercise is the original exercise.'),
+      ].filter(Boolean).join('\n\n');
+      const messages = [{ role: 'system', content: GEN_SYSTEM }, { role: 'user', content: user }];
+      const validate = (text) => parseGen(text) ? '' : 'Reply with exactly one valid JSON object with the keys title, task, starter, solution, tests, hint (all strings).';
+      let gen = null, problem = '';
+      for (let attempt = 0; attempt < 2 && !gen; attempt++) {
+        const reply = await client.complete(messages, { validate, signal: controller.signal, timeoutMs: 120000 });
+        const o = parseGen(reply.text);
+        problem = o ? await verifyGen(o) : 'Invalid JSON.';
+        if (o && !problem) gen = o;
+        else {
+          messages.push({ role: 'assistant', content: reply.text });
+          messages.push({ role: 'user', content: `${problem}\nFix this and reply with the complete corrected JSON object.` });
+        }
+      }
+      if (!gen) throw Object.assign(new Error(T.genFailed), { code: 'VERIFY' });
+      c.lastGen = gen;
+      renderGen(c, card, gen, dir);
+    } catch (e) {
+      if (e.code === 'ABORTED') { card.remove(); return; }
+      const cfgErr = e.code === 'CONFIGURATION' || /api key|base url|model/i.test(e.message || '');
+      fail(e.code === 'VERIFY' ? T.genFailed : (e.message || String(e)), cfgErr);
+    } finally {
+      c.genBtns.forEach(b => { b.disabled = false; });
+    }
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch])); }
+  async function renderGen(c, card, gen, dir) {
+    const n = ++genCount;
+    const md = window.AIFeedback && window.AIFeedback.renderMarkdown;
+    card.innerHTML = `
+      <div class="lp-gen-head"><span class="lp-gen-tag">✨ ${T.genTag} · ${T.similarDir[dir]}</span>
+        <strong class="lp-gen-title">${esc(gen.title)}</strong>
+        <button type="button" class="lp-gen-close" title="${T.genRemove}">✕</button></div>
+      <div class="lp-gen-task">${md ? md(gen.task) : esc(gen.task)}</div>
+      <div class="py-exercise-cell lp-gen-cell" id="py-exercise-gen-${n}"></div>
+      <div class="lp-gen-extra">
+        ${gen.hint ? `<details><summary>💡 ${T.hint}</summary><p>${esc(gen.hint)}</p></details>` : ''}
+        <details><summary>🔑 ${T.solution}</summary><pre><code>${esc(gen.solution)}</code></pre></details>
+      </div>`;
+    card.querySelector('.lp-gen-close').onclick = () => card.remove();
+    await window.PyExerciseLocal.ready;
+    await window.PyExerciseLocal.setup({
+      id: `gen-${n}`, label: `gen-${c.id}-${n}`, storeId: `gen:${c.id}:${n}`, save: false, source: '',
+      starter: gen.starter, tests: gen.tests, task: gen.task, showTestHints: true,
+      forbiddenImports: c.data.forbiddenImports || [], forbiddenKeywords: c.data.forbiddenKeywords || [],
+      feedbackLanguage: c.data.feedbackLanguage, learnerLevel: c.data.learnerLevel || '',
+      feedbackContext: { mode: 'auto', refs: 'auto', text: gen.task },
+      policySelection: { exercise: '', name: '' },
+    });
+  }
+
   function openHelp(c, item) {
     const r = rec(c.id);
     if (item.kind === 'hint') {

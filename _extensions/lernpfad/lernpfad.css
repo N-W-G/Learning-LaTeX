@@ -222,3 +222,20 @@
 .lp-toggle-left { left: calc(var(--lp-sb) - 1px); border-radius: 0 10px 10px 0; border-left: none; }
 .lp-toggle-right { right: calc(var(--lp-toc) - 1px); border-radius: 10px 0 0 10px; border-right: none; }
 @media (min-width: 1200px) { body.docked .lp-toggle { display: flex; } }
+
+/* ---- Ähnliche Aufgabe (KI) ---- */
+.lp-similar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-left: .4rem; padding-left: .6rem; border-left: 1px solid var(--lp-border, #d0d7e2); }
+.lp-similar-label { font-size: .85rem; opacity: .8; }
+.lp-gen-box { display: flex; flex-direction: column; gap: 1rem; margin: -1rem 0 1.75rem; }
+.lp-gen-card { border: 1px dashed var(--lp-accent, #378dfc); border-radius: .75rem; padding: .9rem 1rem; background: var(--lp-soft, rgba(55,141,252,.05)); }
+.lp-gen-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .4rem; }
+.lp-gen-tag { font-size: .75rem; padding: .1rem .5rem; border-radius: 1rem; background: var(--lp-accent, #378dfc); color: #fff; white-space: nowrap; }
+.lp-gen-close { margin-left: auto; border: 0; background: none; font-size: 1rem; opacity: .6; cursor: pointer; }
+.lp-gen-close:hover { opacity: 1; }
+.lp-gen-status { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.lp-gen-error { color: #9a3412; }
+.lp-gen-spinner { width: 1rem; height: 1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: lp-spin .8s linear infinite; }
+@keyframes lp-spin { to { transform: rotate(360deg); } }
+.lp-gen-extra { display: flex; flex-direction: column; gap: .3rem; margin-top: .5rem; font-size: .92rem; }
+.lp-gen-extra summary { cursor: pointer; }
+.lp-gen-extra pre { margin: .4rem 0 0; }
