@@ -15,6 +15,7 @@ page-layout: full
 3. The very first time, the TeX engine is downloaded (about 20 MB); until then a **quick preview** shows an approximation. After that, updates take well under a second.
 4. **Press “Check”.** Stuck? Open a **💡 hint**; the **🔑 solution** unlocks after a few attempts.
 5. **Collect XP and achievements** and keep your streak going. Want to write freely? Use the **[Sandbox](sandbox.qmd)**.
+6. **Ask the AI (optional).** Press **Feedback** under an exercise to get tips: what is still missing if a check fails, and how to write it more cleanly once everything passes. With **New exercise: Easier / Similar / Harder** the AI creates an extra exercise on the same topic; it is checked automatically before you see it, but doesn't count for XP. For both, enter your own API key in the ⚙ settings once (by default for Claude by Anthropic; other providers work too). The key stays in your browser.
 
 ::: {.callout-tip}
 ## Why LaTeX?

@@ -358,7 +358,7 @@
   //  - "Quick preview": LaTeX.js, sofort beim Tippen – sichtbar, solange es noch kein PDF gibt
   async function createWorkbench(el, { mode, preview, height, starter, storageKey, onChange }) {
     let saved = null;
-    try { saved = localStorage.getItem(storageKey); } catch (e) { /* egal */ }
+    try { if (storageKey) saved = localStorage.getItem(storageKey); } catch (e) { /* egal */ }
     const live = preview === 'live';
     el.insertAdjacentHTML('beforeend', `
       <div class="lx-grid">
@@ -452,7 +452,7 @@
     };
     const autoCompile = debounce(() => { if (autoPdf) compileNow(); }, AUTO_DELAY);
 
-    const persist = debounce((code) => { try { localStorage.setItem(storageKey, code); } catch (e) { /* egal */ } }, 400);
+    const persist = debounce((code) => { try { if (storageKey) localStorage.setItem(storageKey, code); } catch (e) { /* egal */ } }, 400);
     const quick = debounce(renderQuick, 200);
     editor = await createEditor(el.querySelector('.lx-editor'), saved ?? starter, height, (code) => {
       quick(code); persist(code); autoCompile();
@@ -504,11 +504,54 @@
 
   // ---------------------------------------------------------------- Aufgabe
   const exercises = [];
-  async function setupExercise(el) {
+  // KI-Feedback über ctm-libs (AIFeedback), wenn die Seite es geladen hat. Integration "plain-text"
+  // (ctm-libs kennt nur feste Namen); als Beleg geht nur das Prüfergebnis zum aktuellen Code mit.
+  function attachFeedback(el, data, bench, buttons) {
+    const F = window.AIFeedback;
+    if (!data.feedback || !F || !F.attach) return null;
+    const lang = String(document.documentElement.lang || 'en').slice(0, 2);
+    const L = (F.locales && (F.locales[lang] || F.locales.en)) || { button: 'Feedback' };
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-light lx-feedback';
+    button.textContent = L.button;
+    buttons.append(button, F.settingsButton(lang));
+    const output = document.createElement('div');
+    output.className = 'lx-feedback-output ai-feedback-output';
+    output.setAttribute('aria-live', 'polite');
+    el.append(output);
+    const handle = F.attach({
+      integration: 'plain-text', id: 'latex-exercise-' + el.dataset.ctmId, policySelection: data.policySelection || { exercise: '', name: '' },
+      button, output, uiLanguage: lang,
+      getRequest: () => {
+        const code = bench.editor.get();
+        const evidence = [];
+        const last = el.lxLastCheck;
+        if (last && last.code === code) {
+          evidence.push({ label: 'Checks passed', text: last.passed + ' of ' + last.total });
+          const missing = last.results.filter(r => !r.ok).map(r => r.msg);
+          if (missing.length) evidence.push({ label: 'Checks not yet met', text: missing.join('\n') });
+        }
+        const context = data.feedbackContext || { mode: 'auto', refs: 'auto', text: '' };
+        return {
+          profile: 'review', task: data.task || context.text || 'LaTeX exercise', materials: F.contextMaterials(context),
+          responses: [{ id: 'code', format: 'latex', language: 'latex', value: code }],
+          criteria: ['Mode: ' + (el.dataset.mode === 'document' ? 'a complete LaTeX document' : 'only the content between \\begin{document} and \\end{document}; the preamble is added automatically') + '.'],
+          evidence, learner: { level: '' },
+          feedback: { language: data.feedbackLanguage || lang, mode: 'review', maxIssues: 3, allowFullRewrite: false }
+        };
+      }
+    });
+    return handle;
+  }
+
+  async function setupExercise(el, options = {}) {
     const data = JSON.parse(el.querySelector('.lx-data').textContent);
     const id = el.dataset.ctmId, mode = el.dataset.mode, preview = el.dataset.preview;
     const height = +el.dataset.height || 260;
-    const bench = await createWorkbench(el, { mode, preview, height, starter: data.starter, storageKey: CODE_KEY + id });
+    let feedback = null;
+    const bench = await createWorkbench(el, { mode, preview, height, starter: data.starter, storageKey: options.save === false ? null : CODE_KEY + id,
+      onChange: () => feedback && feedback.cancel({ clearOutput: true }) });
     el.insertAdjacentHTML('beforeend', `
       <div class="lx-buttons">
         <button type="button" class="btn btn-primary lx-check">${T.check}</button>
@@ -516,10 +559,13 @@
       </div>
       <div class="lx-result" aria-live="polite"></div>`);
     const resultBox = el.querySelector('.lx-result');
+    feedback = attachFeedback(el, data, bench, el.querySelector('.lx-buttons'));
     el.querySelector('.lx-reset').addEventListener('click', () => {
       if (bench.editor.get() !== data.starter && !confirm(T.resetConfirm)) return;
       bench.reset();
       resultBox.innerHTML = '';
+      el.lxLastCheck = null;
+      feedback && feedback.reset();
     });
     el.querySelector('.lx-check').addEventListener('click', async () => {
       const btn = el.querySelector('.lx-check');
@@ -528,6 +574,8 @@
         const results = await runChecks(data.checks, bench.editor.get(), mode, { compile: bench.pdfForCurrent });
         const passed = results.filter(r => r.ok).length;
         const all = passed === results.length;
+        el.lxLastCheck = { code: bench.editor.get(), passed, total: results.length, results };
+        feedback && feedback.reset('run');
         resultBox.innerHTML = `<div class="lx-summary ${all ? 'lx-ok' : 'lx-fail'}">${all ? '✅ ' + T.allPassed(results.length) : '❌ ' + T.somePassed(passed, results.length)}</div>` +
           (all ? '' : `<ul class="lx-checks">${results.map(r => `<li class="${r.ok ? 'lx-pass' : 'lx-miss'}">${r.ok ? '✓' : '✗'} ${esc(r.msg)}</li>`).join('')}</ul>`);
         document.dispatchEvent(new CustomEvent('ctm:result', { detail: { component: 'latex-exercise', id, status: all ? 'correct' : passed ? 'partial' : 'wrong', score: results.length ? passed / results.length : 0 } }));
@@ -561,6 +609,11 @@
 
   // ---------------------------------------------------------------- Selbsttest (CI)
   // Prüft für jede Aufgabe der Seite: Musterlösung besteht alle Checks, Startcode nicht.
+  // Für lernpfad.js („Neue Aufgabe“ per KI): Prüfungen ausführen und erzeugte Aufgaben einsetzen.
+  window.lpLatexExercise = {
+    runChecks: (lines, code, mode = 'body') => runChecks(lines, code, mode, {}),
+    setup: (el, options) => setupExercise(el, options),
+  };
   window.lpLatexCompile = (src, mode = 'body') => compilePdf(src, mode).then(r => ({ ok: r.ok, ms: Math.round(r.ms), error: r.error, log: logExcerpt(r.log) }));
   window.lpLatexWrap = wrap;
   window.lpLatexRender = (src, mode = 'body') => renderLive(src, mode).then(r => ({ ok: r.ok, text: r.text, error: r.error }));

@@ -13,8 +13,20 @@ Git-Regeln (Account N-W-G, selbst pushen, keine Attribution): siehe `../CLAUDE.m
 | `sandbox.qmd` | freie Spielwiese (`::: {.latex-sandbox}`), Download .tex/.pdf |
 | `_extensions/latex-exercise/` | **eigene** Aufgaben-Komponente: Monaco-Editor, Live-Vorschau, PDF, Checks |
 | `_extensions/lernpfad/` | Fortschritt/XP/Erfolge – **Kopie** aus `../python`, dort gleich halten |
+| `_extensions/ctm-*`, `py-exercise/`, … | **CTM-Assessment-Paket** – Kopie aus `../python/_extensions` (inkl. dessen `LOKAL ANGEPASST`-Stellen), liefert ctm-libs mit dem KI-Feedback. Bei Paket-Updates aus `../python` kopieren |
+| `feedback.yml` | KI-Feedback-Policy `latex-path` (keine Rückfragen; gelöst: Tipps für saubereres LaTeX) |
 | `scripts/build_course.py` | pre-render → `course.json` (erkennt `{py-exercise}` und `{latex-exercise}`) |
 | `tools/check_solutions.mjs` | CI: jede Musterlösung besteht ihre Checks (Headless-Chrome, kein npm) |
+
+## KI-Feedback und KI-Aufgaben
+
+- Filter: `[lernpfad, ctm-assessment, latex-exercise]`. `latex-exercise.lua` lädt ctm-libs über
+  `ctm-bootstrap.lua` (unveränderte Kopie aus `py-exercise/`) und nutzt `ctm.feedback` (request/prepare/
+  selection/context) wie py-exercise. Integration im Browser: `plain-text` (ctm-libs kennt nur feste Namen),
+  Antwortformat `latex`, Beleg = Ergebnis des letzten Checks zum aktuellen Code. Abschalten: `latex-exercise: feedback: false`.
+- `window.lpLatexExercise = {runChecks, setup}` für lernpfads „Neue Aufgabe“ (Generator in `lernpfad.js`, Art `latex`:
+  KI liefert `checks` im Check-Format; nur has/not/count/regex/output/no-output erlaubt). Erzeugte Aufgaben
+  speichern keinen Code (`setup(el, {save: false})`) und zählen nicht (IDs `gen:`).
 
 ## Engines
 

@@ -22,6 +22,12 @@
 --   :::
 --   -> großer Editor ohne Prüfungen (Spielwiese).
 
+-- KI-Feedback über ctm-libs (CTM-Assessment-Paket, wie py-exercise): ctm-bootstrap.lua ist eine
+-- unveränderte Kopie aus ../py-exercise/. Feedback läuft als Integration "plain-text" (ctm-libs kennt
+-- nur feste Namen), Antwortformat "latex". Abschalten: `latex-exercise: feedback: false`.
+local ctm = dofile(quarto.utils.resolve_path("ctm-bootstrap.lua"))("latex-exercise")
+local feedbackWanted, feedbackEnabled, lang = true, false, "en"
+
 local function abhaengigkeit()
   quarto.doc.add_html_dependency({
     name = "latex-exercise",
@@ -68,6 +74,13 @@ end
 
 local function exerciseBlock(el)
   local opts, starter, checks = parseExercise(el.text)
+  local data = { starter = starter, checks = checks, task = opts.task or "" }
+  if feedbackEnabled then
+    data.feedback = true
+    data.feedbackLanguage = opts["feedback-language"] or lang
+    data.policySelection = ctm.feedback.selection(el, opts)
+    data.feedbackContext = ctm.feedback.context(el, opts)
+  end
   if not opts.label or opts.label == "" then
     error("latex-exercise ohne '#| label:' in " .. (quarto.doc.input_file or "?"))
   end
@@ -77,7 +90,7 @@ local function exerciseBlock(el)
   local html = string.format(
     '<div class="lp-exercise latex-exercise" data-ctm-id="%s" data-mode="%s" data-preview="%s" data-height="%d">%s</div>',
     opts.label, mode, preview, height,
-    jsonBlock({ starter = starter, checks = checks, task = opts.task or "" }))
+    jsonBlock(data))
   return pandoc.RawBlock("html", html)
 end
 
@@ -92,17 +105,42 @@ local function sandboxBlock(div)
   return pandoc.RawBlock("html", html)
 end
 
+local function isExercise(el)
+  return el.classes:includes("latex-exercise") or el.classes:includes("{latex-exercise}")
+end
+
 return {
   {
     Meta = function(meta)
-      if quarto.doc.is_format("html") then abhaengigkeit() end
+      if quarto.doc.is_format("html") then
+        abhaengigkeit()
+        ctm.settings.load(meta)
+        local m = meta["latex-exercise"]
+        if type(m) == "table" and m.feedback ~= nil then feedbackWanted = pandoc.utils.stringify(m.feedback) ~= "false" end
+        lang = meta.lang and pandoc.utils.stringify(meta.lang) or "en"
+      end
       return meta
     end,
   },
+  { Pandoc = function(doc)
+      if not quarto.doc.is_format("html") then return doc end
+      local exercises = false
+      doc.blocks:walk({ CodeBlock = function(b) if isExercise(b) then exercises = true end end })
+      feedbackEnabled = ctm.feedback.request("latex-exercise", feedbackWanted and exercises, "latex-exercise")
+      return doc
+    end },
+  { Callout = function(c)
+      if feedbackEnabled and quarto.doc.is_format("html") then return ctm.feedback.markCallout(c) end
+      return c
+    end },
+  { Pandoc = function(doc)
+      if feedbackEnabled and quarto.doc.is_format("html") then return ctm.feedback.prepare(doc) end
+      return doc
+    end },
   {
     CodeBlock = function(el)
       -- mit engine: markdown heißt die Klasse wörtlich "{latex-exercise}"
-      if (el.classes:includes("latex-exercise") or el.classes:includes("{latex-exercise}")) and quarto.doc.is_format("html") then
+      if isExercise(el) and quarto.doc.is_format("html") then
         return exerciseBlock(el)
       end
     end,

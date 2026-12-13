@@ -63,8 +63,19 @@ format:
     lang: en
 
 filters:
-  - lernpfad
+  - lernpfad        # zuerst (siehe _extensions/lernpfad/_extension.yml)
+  - ctm-assessment  # CTM-Assessment-Paket: liefert ctm-libs mit dem KI-Feedback
   - latex-exercise
+
+# KI-Feedback (ctm-libs): Lernende tragen im Zahnrad ihren eigenen API-Schlüssel ein
+# (nie einen Schlüssel hier eintragen, das Rendern bricht dann ab).
+ai-feedback:
+  mode: api
+  storage: local
+  base-url: https://api.anthropic.com/v1   # vorausgefüllt, im Zahnrad änderbar
+  model: claude-haiku-5-5
+  policy-files: feedback.yml
+  policy: latex-path
 
 # Einstellungen für lernpfad.js (Speicherschlüssel, Rangnamen)
 lernpfad:

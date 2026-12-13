@@ -45,7 +45,7 @@
       ranks: ['Newcomer', 'Explorer', 'Scripter', 'Coder', 'Pythonista', 'Guru'],
       similar: 'New exercise:', similarDir: { easier: 'Easier', same: 'Similar', harder: 'Harder' },
       similarTitle: { easier: 'Let the AI create an easier exercise like this one', same: 'Let the AI create a similar exercise', harder: 'Let the AI create a harder exercise' },
-      genWorking: 'Creating and checking a new exercise…', genCancel: 'Cancel', genRemove: 'Remove', genTag: 'Generated',
+      genAsking: 'The AI is writing a new exercise…', genChecking: 'Checking the AI’s solution against its tests…', genFixing: 'The solution failed its tests – the AI is fixing it…', genShowing: 'Preparing the editor…', genVerifyTimeout: 'Checking the generated solution took too long.', genCancel: 'Cancel', genRemove: 'Remove', genTag: 'Generated',
       fbNeedsCode: 'Write some code of your own first – then the AI can give you feedback on it.',
       genSettings: 'AI settings', genNeedsApi: 'Choose "Direct API" in the AI settings and enter your API key.',
       genUnavailable: 'AI exercises are not available on this page.', genFailed: 'The AI could not create a working exercise. Please try again.',
@@ -71,7 +71,7 @@
       ranks: ['Neuling', 'Entdecker', 'Skripter', 'Coder', 'Pythonista', 'Guru'],
       similar: 'Neue Aufgabe:', similarDir: { easier: 'Leichter', same: 'Ähnlich', harder: 'Schwerer' },
       similarTitle: { easier: 'Die KI erstellt eine leichtere Aufgabe dieser Art', same: 'Die KI erstellt eine ähnliche Aufgabe', harder: 'Die KI erstellt eine schwerere Aufgabe' },
-      genWorking: 'Neue Aufgabe wird erstellt und geprüft …', genCancel: 'Abbrechen', genRemove: 'Entfernen', genTag: 'Erzeugt',
+      genAsking: 'Die KI schreibt eine neue Aufgabe …', genChecking: 'Die Lösung der KI wird gegen ihre Tests geprüft …', genFixing: 'Die Lösung bestand ihre Tests nicht – die KI bessert nach …', genShowing: 'Editor wird vorbereitet …', genVerifyTimeout: 'Die Prüfung der erzeugten Lösung hat zu lange gedauert.', genCancel: 'Abbrechen', genRemove: 'Entfernen', genTag: 'Erzeugt',
       fbNeedsCode: 'Schreib zuerst eigenen Code – dann kann die KI dir Feedback dazu geben.',
       genSettings: 'KI-Einstellungen', genNeedsApi: 'Wähle in den KI-Einstellungen „Direct API“ und trage deinen API-Schlüssel ein.',
       genUnavailable: 'KI-Aufgaben sind auf dieser Seite nicht verfügbar.', genFailed: 'Die KI konnte keine funktionierende Aufgabe erstellen. Bitte noch einmal versuchen.',
@@ -266,15 +266,132 @@
     });
   }
   // ---------------------------------------------------------------- Ähnliche Aufgabe (KI)
-  // Nur für py-exercise. Die KI (Anbieter/Schlüssel aus dem Feedback-Zahnrad von ctm-libs) schreibt
-  // eine neue Aufgabe samt Tests und Musterlösung. Die Seite prüft vorher unsichtbar, dass die
-  // Musterlösung alle Tests besteht und der Startcode nicht; sonst ein Korrekturversuch.
-  // Erzeugte Aufgaben zählen nicht für Fortschritt/XP (IDs beginnen mit "gen:").
+  // Für py-exercise und latex-exercise. Die KI (Anbieter/Schlüssel aus dem Feedback-Zahnrad von
+  // ctm-libs) schreibt eine neue Aufgabe samt Prüfungen und Musterlösung. Die Seite prüft vorher
+  // unsichtbar, dass die Musterlösung alle Prüfungen besteht und der Startcode nicht; sonst ein
+  // Korrekturversuch. Erzeugte Aufgaben zählen nicht für Fortschritt/XP (IDs beginnen mit "gen:").
   let genCount = 0;
+  const genStarters = {};   // Element-ID der erzeugten Aufgabe -> Startcode (für die Feedback-Sperre)
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error(T.genVerifyTimeout), { code: 'VERIFY_TIMEOUT' })), ms))]);
+  }
+  const GEN_COMMON = [
+    'Reply with one JSON object only (no prose, no code fences).',
+    'The new exercise must practise the same idea as the original but must not copy it or any example from the lesson.',
+    'Use only what the course has taught up to this lesson (see the lesson text and the original exercise).',
+    'Write the title, task and hint in the language of the lesson text.',
+  ];
+  const KINDS = {
+    python: {
+      match: el => el.classList.contains('py-exercise-cell'),
+      available: () => !!window.PyExerciseLocal,
+      comment: /()#.*$/,
+      checksKey: 'tests',
+      data(c) {
+        const d = (window.__pyExercises || []).find(e => (e.storeId || e.label) === c.id);
+        return d && { task: d.task, starter: d.starter, checks: d.tests, raw: d };
+      },
+      system: [
+        'You write short Python practice exercises for a step-by-step beginner course.',
+        'The JSON object has exactly these string keys:',
+        '"title" (at most 6 words), "task" (Markdown, 1-4 sentences; say exactly what to print or which function to write, with example values),',
+        '"starter" (starter code: comments and maybe given variables; it must NOT solve the task), "solution" (a complete, clean reference solution),',
+        '"tests" (Python assert statements, each with a helpful message: assert condition, "message"), "hint" (one sentence that helps without giving the solution).',
+        'Rules: the tests run after the learner\'s code in the same namespace; everything the code printed is available as the string _output.',
+        'Test functions by calling them. Use 2-5 tests. Everything must be deterministic: no input(), no files, no network, no randomness.',
+        ...GEN_COMMON,
+      ].join('\n'),
+      async verify(o) {
+        const PX = window.PyExerciseLocal;
+        const sol = await withTimeout(PX.run(o.solution, o.tests), 30000);
+        const failed = (sol.tests || []).filter(t => !t.passed);
+        if (sol.student_error) return `The reference solution raised an error:\n${String(sol.student_error).slice(-800)}`;
+        if (!(sol.tests || []).length) return 'The tests contain no assert statements.';
+        if (failed.length) return `The reference solution fails ${failed.length} test(s): ${failed.map(t => t.message).join(' | ').slice(0, 800)}`;
+        const st = await withTimeout(PX.run(o.starter, o.tests), 30000);
+        if (!st.student_error && (st.tests || []).length && (st.tests || []).every(t => t.passed)) return 'The starter code already passes all tests; it must not solve the task.';
+        return '';
+      },
+      async render(c, holder, gen, n) {
+        holder.className = 'py-exercise-cell lp-gen-cell';
+        holder.id = `py-exercise-gen-${n}`;
+        genStarters[holder.id] = gen.starter;
+        const d = c.data.raw;
+        await window.PyExerciseLocal.ready;
+        await window.PyExerciseLocal.setup({
+          id: `gen-${n}`, label: `gen-${c.id}-${n}`, storeId: `gen:${c.id}:${n}`, save: false, source: '',
+          starter: gen.starter, tests: gen.tests, task: gen.task, showTestHints: true,
+          forbiddenImports: d.forbiddenImports || [], forbiddenKeywords: d.forbiddenKeywords || [],
+          feedbackLanguage: d.feedbackLanguage, learnerLevel: d.learnerLevel || '',
+          feedbackContext: { mode: 'auto', refs: 'auto', text: gen.task },
+          policySelection: { exercise: '', name: '' },
+        });
+      },
+    },
+    latex: {
+      match: el => el.classList.contains('latex-exercise'),
+      available: () => !!window.lpLatexExercise,
+      comment: /(^|[^\\])%.*$/,
+      checksKey: 'checks',
+      data(c) {
+        try {
+          const d = JSON.parse(c.el.querySelector('.lx-data').textContent);
+          return { task: d.task || '', starter: d.starter, checks: (d.checks || []).join('\n'), raw: d, mode: c.el.dataset.mode, preview: c.el.dataset.preview };
+        } catch (e) { return null; }
+      },
+      system: [
+        'You write short LaTeX practice exercises for a step-by-step beginner course.',
+        'The JSON object has exactly these string keys:',
+        '"title" (at most 6 words), "task" (Markdown, 1-4 sentences; say exactly what the learner should write and what the result should look like),',
+        '"starter" (LaTeX code to start from; it must NOT solve the task), "solution" (a complete, clean reference solution),',
+        '"checks" (one check per line, see below), "hint" (one sentence that helps without giving the solution).',
+        'Starter and solution use the same mode as the original exercise: in body mode they contain only what goes between \\begin{document} and \\end{document}; in document mode they are complete documents.',
+        'Checks, one per line, optionally followed by " || custom failure message":',
+        '  has: TEXT            the code contains TEXT',
+        '  not: TEXT            the code does not contain TEXT',
+        '  count: TEXT >= N     TEXT appears at least N times in the code (also <= or ==)',
+        '  regex: PATTERN       a JavaScript regular expression matches the code',
+        '  output: TEXT         the rendered text output contains TEXT',
+        '  no-output: TEXT      the rendered text output does not contain TEXT',
+        'LaTeX comments (%) are ignored by has/not/count/regex. Use 2-5 checks and prefer has, count and regex.',
+        'Use output/no-output only for plain paragraphs, lists and simple formatting; never for tables, equations, align, figures, footnotes or verbatim.',
+        ...GEN_COMMON,
+      ].join('\n'),
+      async verify(o, c) {
+        const L = window.lpLatexExercise;
+        const lines = o.checks.split('\n').map(s => s.trim()).filter(Boolean);
+        if (!lines.length) return 'There are no checks.';
+        const bad = lines.filter(l => !/^(has|not|count|regex|output|no-output)\s*:/.test(l));
+        if (bad.length) return `Unsupported check lines: ${bad.join(' | ')}. Use only has, not, count, regex, output, no-output.`;
+        const sol = await withTimeout(L.runChecks(lines, o.solution, c.data.mode), 30000);
+        const failed = sol.filter(r => !r.ok);
+        if (failed.length) return `The reference solution fails ${failed.length} check(s): ${failed.map(r => r.msg).join(' | ').slice(0, 800)}`;
+        const st = await withTimeout(L.runChecks(lines, o.starter, c.data.mode), 30000);
+        if (st.every(r => r.ok)) return 'The starter code already passes all checks; it must not solve the task.';
+        return '';
+      },
+      async render(c, holder, gen, n) {
+        holder.className = 'latex-exercise lp-gen-cell';
+        holder.id = `latex-exercise-gen-${n}`;
+        holder.dataset.ctmId = `gen:${c.id}:${n}`;
+        holder.dataset.mode = c.data.mode || 'body';
+        holder.dataset.preview = c.data.preview || 'live';
+        holder.dataset.height = '220';
+        const json = JSON.stringify({ starter: gen.starter, checks: gen.checks.split('\n').map(s => s.trim()).filter(Boolean), task: gen.task }).replace(/</g, '\\u003c');
+        holder.innerHTML = `<script type="application/json" class="lx-data">${json}</script>`;
+        genStarters[holder.id] = gen.starter;
+        await window.lpLatexExercise.setup(holder, { save: false });
+      },
+    },
+  };
+  function kindOf(el) { return Object.values(KINDS).find(k => k.match(el)); }
+
   function similarButtons(c, bar) {
-    if (!c.el.classList.contains('py-exercise-cell')) return;
-    const data = (window.__pyExercises || []).find(e => (e.storeId || e.label) === c.id);
+    const kind = kindOf(c.el);
+    if (!kind) return;
+    const data = kind.data(c);
     if (!data) return;
+    c.kind = kind;
     c.data = data;
     c.lastGen = null;
     const wrap = document.createElement('span');
@@ -296,46 +413,24 @@
     c.genBox.className = 'lp-gen-box';
   }
 
-  const GEN_SYSTEM = [
-    'You write short Python practice exercises for a step-by-step beginner course.',
-    'Reply with one JSON object only (no prose, no code fences) with exactly these string keys:',
-    '"title" (at most 6 words), "task" (Markdown, 1-4 sentences; say exactly what to print or which function to write, with example values),',
-    '"starter" (starter code: comments and maybe given variables; it must NOT solve the task), "solution" (a complete, clean reference solution),',
-    '"tests" (Python assert statements, each with a helpful message: assert condition, "message"), "hint" (one sentence that helps without giving the solution).',
-    'Rules: the tests run after the learner\'s code in the same namespace; everything the code printed is available as the string _output.',
-    'Test functions by calling them. Use 2-5 tests. Everything must be deterministic: no input(), no files, no network, no randomness.',
-    'Use only Python features the course has taught up to this lesson (see the lesson text and the original exercise).',
-    'The new exercise must practise the same idea as the original but must not copy it or any example from the lesson.',
-    'Write the title, task and hint in the language of the lesson text.',
-  ].join('\n');
   const GEN_DIR = {
-    easier: 'Make it EASIER than the reference exercise: fewer steps, simpler data or more guidance in the starter code.',
-    same: 'Keep the SAME difficulty and concept as the reference exercise, with a fresh context and different values.',
-    harder: 'Make it HARDER than the reference exercise by one natural step (one more condition, step or edge case), still within what the course has taught.',
+    easier: 'Make it EASIER than the reference exercise: fewer steps, simpler content or more guidance in the starter code.',
+    same: 'Keep the SAME difficulty and concept as the reference exercise, with a fresh context and different content.',
+    harder: 'Make it HARDER than the reference exercise by one natural step (one more requirement, step or detail), still within what the course has taught.',
   };
-  function parseGen(text) {
+  function parseGen(text, kind) {
     const m = String(text).match(/\{[\s\S]*\}/);
     if (!m) return null;
     try {
       const o = JSON.parse(m[0]);
-      for (const k of ['title', 'task', 'starter', 'solution', 'tests']) if (typeof o[k] !== 'string' || !o[k].trim()) return null;
+      if (Array.isArray(o[kind.checksKey])) o[kind.checksKey] = o[kind.checksKey].join('\n');
+      for (const k of ['title', 'task', 'starter', 'solution', kind.checksKey]) if (typeof o[k] !== 'string' || !o[k].trim()) return null;
       if (typeof o.hint !== 'string') o.hint = '';
       return o;
     } catch (e) { return null; }
   }
-  async function verifyGen(o) {
-    const PX = window.PyExerciseLocal;
-    const sol = await PX.run(o.solution, o.tests);
-    const failed = (sol.tests || []).filter(t => !t.passed);
-    if (sol.student_error) return `The reference solution raised an error:\n${String(sol.student_error).slice(-800)}`;
-    if (!(sol.tests || []).length) return 'The tests contain no assert statements.';
-    if (failed.length) return `The reference solution fails ${failed.length} test(s): ${failed.map(t => t.message).join(' | ').slice(0, 800)}`;
-    const st = await PX.run(o.starter, o.tests);
-    if (!st.student_error && (st.tests || []).length && (st.tests || []).every(t => t.passed)) return 'The starter code already passes all tests; it must not solve the task.';
-    return '';
-  }
   async function generateSimilar(c, dir) {
-    const AI = window.AIFeedback, PX = window.PyExerciseLocal;
+    const AI = window.AIFeedback, kind = c.kind;
     const card = document.createElement('div');
     card.className = 'lp-gen-card';
     c.genBox.prepend(card);
@@ -354,13 +449,22 @@
       x.onclick = () => card.remove();
       row.appendChild(x);
     };
-    if (!AI || !AI.getClient || !PX) { fail(T.genUnavailable); return; }
+    if (!AI || !AI.getClient || !kind.available()) { fail(T.genUnavailable); return; }
     const controller = new AbortController();
-    status(`<span class="lp-gen-spinner"></span><span>${T.genWorking}</span>`);
-    const cancel = document.createElement('button');
-    cancel.type = 'button'; cancel.className = 'lp-help-btn'; cancel.textContent = T.genCancel;
-    cancel.onclick = () => controller.abort();
-    card.querySelector('.lp-gen-status').appendChild(cancel);
+    let userCancelled = false;
+    const started = Date.now();
+    const step = (text) => {
+      status(`<span class="lp-gen-spinner"></span><span>${esc(text)}</span><span class="lp-gen-time"></span>`);
+      const cancel = document.createElement('button');
+      cancel.type = 'button'; cancel.className = 'lp-help-btn'; cancel.textContent = T.genCancel;
+      cancel.onclick = () => { userCancelled = true; controller.abort(); };
+      card.querySelector('.lp-gen-status').appendChild(cancel);
+    };
+    const clock = setInterval(() => {
+      const t = card.querySelector('.lp-gen-time');
+      if (t) t.textContent = `${Math.round((Date.now() - started) / 1000)} s`;
+    }, 1000);
+    step(T.genAsking);
     c.genBtns.forEach(b => { b.disabled = true; });
     try {
       let client;
@@ -371,20 +475,24 @@
       } catch (e) { throw Object.assign(e, { code: e.code || 'CONFIGURATION' }); }
       const main = document.querySelector('main.content') || document.body;
       const lesson = (document.title + '\n' + main.innerText).replace(/\n{3,}/g, '\n\n').slice(0, 6000);
-      const ref = c.lastGen || { task: c.data.task, starter: c.data.starter, tests: c.data.tests };
+      const key = kind.checksKey;
       const user = [
         '## Lesson text (what the learner has seen)', lesson,
-        '## Original exercise of this lesson', `Task: ${c.data.task}`, `Starter:\n${c.data.starter}`, `Tests:\n${c.data.tests}`,
-        c.lastGen ? `## Reference exercise (the learner's previously generated one)\nTask: ${ref.task}\nTests:\n${ref.tests}` : '',
+        '## Original exercise of this lesson', `Task: ${c.data.task}`, c.data.mode ? `Mode: ${c.data.mode}` : '',
+        `Starter:\n${c.data.starter}`, `${key}:\n${c.data.checks}`,
+        c.lastGen ? `## Reference exercise (the learner's previously generated one)\nTask: ${c.lastGen.task}\n${key}:\n${c.lastGen[key]}` : '',
         '## What to do', GEN_DIR[dir] + (c.lastGen ? ' Compare with the reference exercise above.' : ' The reference exercise is the original exercise.'),
       ].filter(Boolean).join('\n\n');
-      const messages = [{ role: 'system', content: GEN_SYSTEM }, { role: 'user', content: user }];
-      const validate = (text) => parseGen(text) ? '' : 'Reply with exactly one valid JSON object with the keys title, task, starter, solution, tests, hint (all strings).';
+      const messages = [{ role: 'system', content: kind.system }, { role: 'user', content: user }];
+      const validate = (text) => parseGen(text, kind) ? '' : `Reply with exactly one valid JSON object with the keys title, task, starter, solution, ${key}, hint (all strings).`;
       let gen = null, problem = '';
       for (let attempt = 0; attempt < 2 && !gen; attempt++) {
+        if (attempt) step(T.genFixing);
         const reply = await client.complete(messages, { validate, signal: controller.signal, timeoutMs: 120000 });
-        const o = parseGen(reply.text);
-        problem = o ? await verifyGen(o) : 'Invalid JSON.';
+        const o = parseGen(reply.text, kind);
+        if (o) step(T.genChecking);
+        problem = o ? await kind.verify(o, c) : 'Invalid JSON.';
+        if (problem) console.warn('[lernpfad] generated exercise rejected:', problem, o);
         if (o && !problem) gen = o;
         else {
           messages.push({ role: 'assistant', content: reply.text });
@@ -393,12 +501,15 @@
       }
       if (!gen) throw Object.assign(new Error(T.genFailed), { code: 'VERIFY' });
       c.lastGen = gen;
-      renderGen(c, card, gen, dir);
+      step(T.genShowing);
+      await renderGen(c, card, gen, dir);
     } catch (e) {
-      if (e.code === 'ABORTED') { card.remove(); return; }
+      if (userCancelled) { card.remove(); return; }
+      console.error('[lernpfad] creating a new exercise failed:', e);
       const cfgErr = e.code === 'CONFIGURATION' || /api key|base url|model/i.test(e.message || '');
-      fail(e.code === 'VERIFY' ? T.genFailed : (e.message || String(e)), cfgErr);
+      fail(e.code === 'VERIFY' ? T.genFailed : `${e.message || String(e)}${e.code ? ` (${e.code})` : ''}`, cfgErr);
     } finally {
+      clearInterval(clock);
       c.genBtns.forEach(b => { b.disabled = false; });
     }
   }
@@ -411,42 +522,39 @@
         <strong class="lp-gen-title">${esc(gen.title)}</strong>
         <button type="button" class="lp-gen-close" title="${T.genRemove}">✕</button></div>
       <div class="lp-gen-task">${md ? md(gen.task) : esc(gen.task)}</div>
-      <div class="py-exercise-cell lp-gen-cell" id="py-exercise-gen-${n}"></div>
+      <div class="lp-gen-holder"></div>
       <div class="lp-gen-extra">
         ${gen.hint ? `<details><summary>💡 ${T.hint}</summary><p>${esc(gen.hint)}</p></details>` : ''}
         <details><summary>🔑 ${T.solution}</summary><pre><code>${esc(gen.solution)}</code></pre></details>
       </div>`;
     card.querySelector('.lp-gen-close').onclick = () => card.remove();
-    genStarters[`py-exercise-gen-${n}`] = gen.starter;
-    await window.PyExerciseLocal.ready;
-    await window.PyExerciseLocal.setup({
-      id: `gen-${n}`, label: `gen-${c.id}-${n}`, storeId: `gen:${c.id}:${n}`, save: false, source: '',
-      starter: gen.starter, tests: gen.tests, task: gen.task, showTestHints: true,
-      forbiddenImports: c.data.forbiddenImports || [], forbiddenKeywords: c.data.forbiddenKeywords || [],
-      feedbackLanguage: c.data.feedbackLanguage, learnerLevel: c.data.learnerLevel || '',
-      feedbackContext: { mode: 'auto', refs: 'auto', text: gen.task },
-      policySelection: { exercise: '', name: '' },
-    });
+    await c.kind.render(c, card.querySelector('.lp-gen-holder'), gen, n);
   }
 
   // ---------------------------------------------------------------- Feedback erst mit eigenem Code
-  // Fängt Klicks auf den Feedback-Knopf von py-exercise ab (Capture-Phase, vor ctm-libs), solange
-  // im Editor nur der Startcode steht: keine KI-Anfrage, nur ein kurzer Hinweis.
-  const genStarters = {};   // Zellen-ID -> Startcode der erzeugten Aufgaben
-  function meaningful(code) {
-    return String(code || '').split('\n').map(l => l.replace(/#.*$/, '').trim()).filter(Boolean).join('\n');
+  // Fängt Klicks auf den Feedback-Knopf ab (Capture-Phase, vor ctm-libs), solange im Editor nur der
+  // Startcode steht (Kommentare zählen nicht): keine KI-Anfrage, nur ein kurzer Hinweis.
+  function meaningful(code, comment) {
+    return String(code || '').split('\n').map(l => l.replace(comment, '$1').trim()).filter(Boolean).join('\n');
+  }
+  function starterOf(cell) {
+    if (genStarters[cell.id] != null) return genStarters[cell.id];
+    if (cell.classList.contains('py-exercise-cell')) {
+      const d = (window.__pyExercises || []).find(e => `py-exercise-${e.id}` === cell.id);
+      return d ? d.starter : null;
+    }
+    try { return JSON.parse(cell.querySelector('.lx-data').textContent).starter; } catch (e) { return null; }
   }
   document.addEventListener('click', (event) => {
-    const btn = event.target.closest && event.target.closest('.py-exercise-feedback');
+    const btn = event.target.closest && event.target.closest('.py-exercise-feedback, .lx-feedback');
     if (!btn) return;
-    const cell = btn.closest('.py-exercise-cell');
+    const cell = btn.closest('.py-exercise-cell, .latex-exercise');
     if (!cell || !window.monaco) return;
     const editor = monaco.editor.getEditors().find(e => cell.contains(e.getDomNode()));
-    if (!editor) return;
-    const data = (window.__pyExercises || []).find(e => `py-exercise-${e.id}` === cell.id);
-    const starter = data ? data.starter : genStarters[cell.id];
-    if (starter == null) return;
-    if (meaningful(editor.getValue()) !== meaningful(starter)) {
+    const starter = starterOf(cell);
+    if (!editor || starter == null) return;
+    const comment = (kindOf(cell) || KINDS.python).comment;
+    if (meaningful(editor.getValue(), comment) !== meaningful(starter, comment)) {
       cell.querySelector('.lp-fb-note')?.remove();
       return;
     }
@@ -457,7 +565,7 @@
       note = document.createElement('div');
       note.className = 'lp-fb-note';
       note.setAttribute('role', 'status');
-      btn.closest('.py-exercise-buttons').after(note);
+      btn.closest('.py-exercise-buttons, .lx-buttons').after(note);
     }
     note.textContent = `✏️ ${T.fbNeedsCode}`;
     clearTimeout(note.timer);
