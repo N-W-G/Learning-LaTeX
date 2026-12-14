@@ -1,0 +1,20 @@
+/* imbild.css – „Im Bild“: Anschauung mit mehreren Beispielen zum Durchblättern (Teil von lernbausteine).
+   Markup: .bild-erklaerung > (.ib-beispiele > .ib-bsp (SVG/Bild + .bsp-cap)) + .be-text */
+.bild-erklaerung { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; align-items: center; }
+.bild-erklaerung > svg { flex: 0 1 auto; max-width: 100%; height: auto; background: #fff; border-radius: .6rem; padding: .3rem; }
+.bild-erklaerung > .be-text { flex: 1 1 260px; min-width: 0; }
+.bild-erklaerung > .be-text > :last-child { margin-bottom: 0; }
+.ib-beispiele { flex: 0 1 auto; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: .35rem; }
+.ib-bsp { display: flex; flex-direction: column; align-items: center; gap: .3rem; max-width: 100%; }
+.ib-bsp > svg { max-width: 100%; height: auto; background: #fff; border-radius: .6rem; padding: .3rem; }
+.bsp-cap { font-size: .93rem; text-align: center; max-width: 30rem; }
+.bsp-cap > :last-child { margin-bottom: 0; }
+.bsp-ki-ergebnis .bsp-cap { text-align: left; background: #fff; border-radius: .6rem; padding: .7rem .9rem; border: 1px dashed #9fb6d3; }
+.bsp-ki-badge { display: block; font-size: .78rem; color: var(--lb-muted); margin-bottom: .3rem; }
+.bsp-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem .5rem; }
+.bsp-nav button { border: 1px solid var(--lb-border); background: #fff; border-radius: .5rem; padding: .1rem .6rem; font-size: .9rem; line-height: 1.5; }
+.bsp-nav .bsp-prev, .bsp-nav .bsp-next { font-size: 1.1rem; padding: 0 .65rem; }
+.bsp-nav button:disabled { opacity: .45; }
+.bsp-pos { font-size: .85rem; color: var(--lb-muted); min-width: 7.5em; text-align: center; }
+.bsp-status { flex-basis: 100%; text-align: center; font-size: .85rem; color: var(--lb-muted); }
+.ib-bsp img { max-width: 100%; height: auto; border-radius: .6rem; }

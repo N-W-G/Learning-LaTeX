@@ -18,6 +18,10 @@ Git-Regeln (Account N-W-G, selbst pushen, keine Attribution): siehe `../CLAUDE.m
 | `scripts/build_course.py` | pre-render → `course.json` (erkennt `{py-exercise}` und `{latex-exercise}`) |
 | `tools/check_solutions.mjs` | CI: jede Musterlösung besteht ihre Checks (Headless-Chrome, kein npm) |
 
+## Lernbausteine
+
+`_extensions/lernbausteine/` ist eine **eigene** Extension, die Dateien sind identisch mit `../mathe` (dort weiterentwickeln, dann hierher und nach `../python` kopieren). Sie liefert die 📖-Leiste mit „This chapter so far“ (alles vor der ersten Aufgabe der früheren Lektionen des Moduls), Cheat Sheet + Glossary aus `reference.qmd` (`##` Reiter, `###` Eintrag, `{ab="N"}` ab Modul N) und `[term]{.begriff}`, außerdem `.schrittweise`. Doku im Kopf von `lernbausteine.lua`. Einträge in `reference.qmd` schmal halten (Leiste ~380 px breit).
+
 ## KI-Feedback und KI-Aufgaben
 
 - Filter: `[lernpfad, ctm-assessment, latex-exercise]`. `latex-exercise.lua` lädt ctm-libs über

@@ -30,6 +30,8 @@ website:
         href: sandbox.qmd
       - text: "Progress"
         href: progress.qmd
+      - text: "Cheat Sheet"
+        href: reference.qmd
     right:
       # Wird von lernpfad.js mit Streak / XP / Fortschrittsbalken befüllt
       - text: "&nbsp;"
@@ -64,8 +66,18 @@ format:
 
 filters:
   - lernpfad        # zuerst (siehe _extensions/lernpfad/_extension.yml)
+  - lernbausteine   # Nachschlagen (Cheat Sheet, Glossary, „This chapter so far“), Schritt für Schritt
   - ctm-assessment  # CTM-Assessment-Paket: liefert ctm-libs mit dem KI-Feedback
   - latex-exercise
+
+# Lernbausteine (eigene Extension, gleiche Dateien wie in ../mathe)
+lernbausteine:
+  fach: LaTeX
+  nachschlagen:
+    seite: reference.html
+    stufe: learn/            # learn/05-math/… -> Modul 5
+    stufe-name: module
+    titel: Look up
 
 # KI-Feedback (ctm-libs): Lernende tragen im Zahnrad ihren eigenen API-Schlüssel ein
 # (nie einen Schlüssel hier eintragen, das Rendern bricht dann ab).

@@ -1,0 +1,98 @@
+/* lernbausteine.css – fachunabhängige Bausteine. Farben über Variablen anpassbar. */
+:root {
+  --lb-accent: var(--bs-primary, #3b5bdb);
+  --lb-accent-soft: rgba(59, 91, 219, .12);
+  --lb-surface: var(--lp-surface, #f4f7fc);
+  --lb-border: var(--lp-border, #c5d3e6);
+  --lb-muted: var(--lp-muted, #5f6b80);
+  --lb-ok: #2f9e44;
+  --lb-shadow: var(--lp-shadow, 0 2px 10px rgba(30, 50, 90, .12));
+  --lb-radius: .9rem;
+}
+
+/* ── Schritt für Schritt ─────────────────────────────────────────────── */
+.sw.schrittweise {
+  margin: 1.4rem 0; padding: 1rem 1.15rem 1.05rem; border-radius: var(--lb-radius);
+  background: var(--lb-surface); box-shadow: var(--lb-shadow); border-top: 4px solid var(--lb-accent);
+}
+.sw.schrittweise > p:first-of-type { margin-top: .2rem; }
+.sw-inline { margin-top: .5rem; }
+.sw-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; margin-bottom: .45rem; }
+.sw-label {
+  font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--lb-accent);
+}
+.sw-title { font-weight: 650; font-size: 1.02rem; }
+
+/* Zeitleiste */
+.sw-steps { list-style: none; margin: .8rem 0 0; padding: 0; counter-reset: none; }
+.sw-step { position: relative; display: flex; gap: .85rem; padding: 0 0 .9rem; }
+.sw-step::before {   /* Verbindungslinie */
+  content: ""; position: absolute; left: 1rem; top: 2.1rem; bottom: .1rem; width: 2px;
+  background: linear-gradient(var(--lb-accent), var(--lb-border)); opacity: .45;
+}
+.sw-step:last-child::before { display: none; }
+.sw-num {
+  flex: 0 0 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; font-size: .95rem; color: #fff; background: var(--lb-accent);
+  box-shadow: 0 2px 6px rgba(59, 91, 219, .35);
+}
+.sw-body {
+  flex: 1; min-width: 0; overflow-x: auto; padding: .45rem .8rem; border-radius: .7rem; background: #fff;
+  border: 1px solid var(--lb-border);
+}
+.sw-body > :last-child { margin-bottom: 0; }
+.sw-body > :first-child { margin-top: 0; }
+.sw-step.sw-hidden { display: none; }
+.sw-step.sw-new { animation: sw-in .38s cubic-bezier(.2, .8, .3, 1); }
+.sw-step.sw-new .sw-num { animation: sw-pop .45s cubic-bezier(.2, .8, .3, 1.4); }
+@keyframes sw-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes sw-pop { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+
+/* Warum? */
+.sw-warum { margin-top: .45rem; font-size: .93rem; }
+.sw-warum > summary {
+  cursor: pointer; display: inline-block; color: var(--lb-accent); font-weight: 600; font-size: .85rem;
+  padding: .1rem .55rem; border-radius: 999px; background: var(--lb-accent-soft); list-style: none;
+}
+.sw-warum > summary::-webkit-details-marker { display: none; }
+.sw-warum > summary::before { content: "💡 "; }
+.sw-warum[open] > summary { margin-bottom: .35rem; }
+.sw-warum > :not(summary) { padding-left: .6rem; border-left: 3px solid var(--lb-accent-soft); }
+
+/* Steuerleiste */
+.sw-bar { margin-top: .2rem; }
+.sw-frage {
+  margin: 0 0 .6rem 2.85rem; padding: .5rem .8rem; border-radius: .7rem; background: #fff8e6;
+  border: 1px dashed #f0b429; font-size: .95rem;
+}
+.sw-controls { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.sw-dots { display: flex; gap: .3rem; }
+.sw-dots span { width: .55rem; height: .55rem; border-radius: 50%; background: var(--lb-border); transition: background .25s, transform .25s; }
+.sw-dots span.on { background: var(--lb-accent); transform: scale(1.15); }
+.sw-done .sw-dots span.on { background: var(--lb-ok); }
+.sw-pos { font-size: .88rem; color: var(--lb-muted); }
+.sw-done .sw-pos { color: var(--lb-ok); font-weight: 600; }
+.sw-btns { display: flex; gap: .45rem; flex-wrap: wrap; margin-left: auto; }
+.sw-btns button {
+  border: 0; border-radius: 999px; padding: .38rem .95rem; font-size: .9rem; font-weight: 600; cursor: pointer;
+  background: var(--lb-accent-soft); color: var(--lb-accent); transition: transform .12s, filter .12s;
+}
+.sw-btns button.sw-next { background: var(--lb-accent); color: #fff; box-shadow: 0 2px 8px rgba(59, 91, 219, .3); }
+.sw-btns button:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.sw-btns button:focus-visible { outline: 3px solid rgba(59, 91, 219, .45); outline-offset: 2px; }
+
+@media (max-width: 576px) {
+  .sw.schrittweise { padding: .85rem .7rem .9rem; }
+  .sw-step { gap: .55rem; }
+  .sw-num { flex-basis: 1.7rem; height: 1.7rem; font-size: .85rem; }
+  .sw-step::before { left: .85rem; top: 1.8rem; }
+  .sw-body { padding: .4rem .6rem; }
+  .sw-btns { margin-left: 0; width: 100%; }
+  .sw-btns button.sw-next { flex: 1; }
+  .sw-frage { margin-left: 0; }
+}
+@media print {
+  .sw-step.sw-hidden { display: flex; }
+  .sw-bar { display: none; }
+}
+.sw-body mjx-container[display="true"], .sw-body .katex-display { margin: .45em 0 !important; }

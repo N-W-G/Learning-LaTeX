@@ -1,0 +1,292 @@
+---
+title: "Cheat Sheet & Glossary"
+description: "Everything from the course in short – also available in every lesson via the 📖 button."
+engine: markdown
+body-classes: ns-refpage
+---
+
+Open this page from any lesson with the **📖 Look up** button at the bottom left. The tab
+**This chapter so far** there shows the key points of the earlier lessons in the chapter you are in.
+
+## Cheat Sheet
+
+### Smallest document {ab="1"}
+
+```latex
+\documentclass{article}
+\begin{document}
+Hello, world!
+\end{document}
+```
+
+Everything you want to see goes between `\begin{document}` and `\end{document}`.
+
+### Spaces and paragraphs {ab="1"}
+
+- Several spaces = one space.
+- One line break = a space.
+- **Empty line** = new paragraph.
+- `\\` = line break inside a paragraph (rarely needed).
+- `%` starts a comment.
+
+### Special characters {ab="1"}
+
+| Want | Write |
+|---|---|
+| % \$ & \# \_ | `\% \$ \& \# \_` |
+| { } | `\{ \}` |
+| \\ (backslash) | `\textbackslash` |
+| ~ | `\textasciitilde` |
+| "quotes" | ``` ``quotes'' ``` |
+| – (dash) | `--` |
+
+### Bold, italic, emphasis {ab="2"}
+
+```latex
+\textbf{bold}
+\textit{italic}
+\underline{underlined}
+\emph{emphasised}
+\texttt{typewriter}
+```
+
+### Font sizes {ab="2"}
+
+`\tiny \small \normalsize \large \Large \LARGE \huge`
+
+Keep the effect local with braces: `{\large only this}`.
+
+### Alignment {ab="2"}
+
+```latex
+\begin{center}
+  centred text
+\end{center}
+\begin{flushright}
+  right-aligned
+\end{flushright}
+```
+
+### Sections {ab="3"}
+
+```latex
+\section{Intro}
+\subsection{Details}
+\subsubsection{More}
+\section*{No number}
+```
+
+### Title page {ab="3"}
+
+```latex
+\title{My Report}
+\author{Ada Lovelace}
+\date{\today}
+\begin{document}
+\maketitle
+```
+
+### Contents and references {ab="3"}
+
+```latex
+\tableofcontents
+\section{Results}\label{sec:res}
+see Section~\ref{sec:res}
+on page~\pageref{sec:res}
+```
+
+Compile **twice** so numbers appear.
+
+### Lists {ab="4"}
+
+```latex
+\begin{itemize}
+  \item bullet
+\end{itemize}
+\begin{enumerate}
+  \item numbered
+\end{enumerate}
+\begin{description}
+  \item[Term] explanation
+\end{description}
+```
+
+Lists can be nested (up to 4 levels).
+
+### Maths mode {ab="5"}
+
+```latex
+inline: $a^2 + b^2 = c^2$
+own line: \[ E = mc^2 \]
+```
+
+### Powers, fractions, roots {ab="5"}
+
+| Result | Write |
+|---|---|
+| $x^2$, $x^{10}$ | `x^2`, `x^{10}` |
+| $a_1$, $a_{12}$ | `a_1`, `a_{12}` |
+| $\frac{1}{2}$ | `\frac{1}{2}` |
+| $\sqrt{x}$, $\sqrt[3]{x}$ | `\sqrt{x}`, `\sqrt[3]{x}` |
+
+More than one character? Use braces.
+
+### Symbols, sums, integrals {ab="5"}
+
+| Result | Write |
+|---|---|
+| $\alpha, \pi, \Omega$ | `\alpha, \pi, \Omega` |
+| $\leq, \geq, \neq$ | `\leq, \geq, \neq` |
+| $\cdot, \times, \pm$ | `\cdot, \times, \pm` |
+| $\infty, \to$ | `\infty, \to` |
+| $\sum_{i=1}^{n}$ | `\sum_{i=1}^{n}` |
+| $\int_0^1$ | `\int_0^1` |
+
+### Brackets and text in maths {ab="6"}
+
+```latex
+\left( \frac{a}{b} \right)
+x = 3 \text{ if } y > 0
+```
+
+`\left`/`\right` make brackets grow with their content.
+
+### Matrices {ab="6"}
+
+```latex
+\begin{pmatrix} 1 & 2 \\ 3 & 4 \end{pmatrix}
+\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}
+```
+
+`&` = next column, `\\` = next row. Needs `amsmath`.
+
+### Numbered equations {ab="6"}
+
+```latex
+\begin{equation}
+  E = mc^2 \label{eq:e}
+\end{equation}
+\begin{align*}
+  f(x) &= (x+1)^2 \\
+       &= x^2 + 2x + 1
+\end{align*}
+```
+
+`&` marks the point to line up; `*` = no numbers.
+
+### Tables {ab="7"}
+
+```latex
+\begin{tabular}{l c r}
+  Name & Age & Score \\
+  \hline
+  Ada  & 36  & 99 \\
+\end{tabular}
+```
+
+`l c r` = left, centre, right; `|` between them draws lines.
+
+### Nice tables {ab="7"}
+
+```latex
+\usepackage{booktabs}
+\begin{table}[h]
+  \centering
+  \caption{Results}
+  \begin{tabular}{lr}
+    \toprule
+    Name & Score \\
+    \midrule
+    Ada & 99 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+```
+
+### Useful packages {ab="8"}
+
+```latex
+\usepackage[margin=2cm]{geometry}
+\usepackage{hyperref}  % \href{url}{text}
+\usepackage{xcolor}    % \textcolor{red}{…}
+\usepackage{booktabs}
+\usepackage{tikz}
+```
+
+Put packages **before** `\begin{document}`.
+
+### Footnotes, quotes, code {ab="8"}
+
+```latex
+text\footnote{A note.}
+\begin{quote}
+  A quotation.
+\end{quote}
+\begin{verbatim}
+  shown exactly as typed
+\end{verbatim}
+```
+
+### TikZ {ab="8"}
+
+```latex
+\begin{tikzpicture}
+  \draw (0,0) -- (2,1);
+  \draw[red] (1,1) circle (0.5);
+  \node at (2,0) {Text};
+\end{tikzpicture}
+```
+
+## Glossary
+
+### Argument {ab="1"}
+
+What you give a command in curly braces: in `\textbf{Hi}` the argument is `Hi`. Optional arguments go in square brackets: `\sqrt[3]{x}`.
+
+### Command {ab="1"}
+
+An instruction starting with a backslash, like `\section` or `\textbf`.
+
+### Comment {ab="1"}
+
+Text after `%` – LaTeX ignores it. Good for notes to yourself.
+
+### Compile {ab="1"}
+
+Turning the `.tex` source into a PDF. References and contents need two runs.
+
+### Document class {ab="1"}
+
+The first line, `\documentclass{article}`. It sets the basic layout: `article`, `report`, `book`, `beamer` …
+
+### Environment {ab="2"}
+
+A region between `\begin{name}` and `\end{name}`, e.g. `itemize`, `center`, `tabular`.
+
+### Float {ab="7"}
+
+A `table` or `figure` that LaTeX may move to a better spot on the page. `[h]` asks for "here".
+
+### Group {ab="2"}
+
+A part in curly braces `{…}`. Size or font changes inside a group stop at the closing brace.
+
+### Inline maths {ab="5"}
+
+Maths inside a sentence, between `$…$`. Display maths gets its own line: `\[ … \]`.
+
+### Label {ab="3"}
+
+A name you attach with `\label{…}` so you can refer to it with `\ref{…}`.
+
+### Package {ab="8"}
+
+An add-on loaded with `\usepackage{…}` in the preamble, e.g. `geometry` or `tikz`.
+
+### Preamble {ab="1"}
+
+Everything between `\documentclass` and `\begin{document}` – the place for packages and settings.
+
+### Subscript {ab="5"}
+
+Lowered text in maths: `a_1`. Superscript (raised): `a^2`.

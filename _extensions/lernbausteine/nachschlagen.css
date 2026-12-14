@@ -1,0 +1,132 @@
+/* nachschlagen.css – Seitenleiste mit Formelsammlung/Spickzettel und Glossar (Teil von lernbausteine) */
+
+/* Knopf unten links */
+.ns-fab {
+  position: fixed; left: 1rem; bottom: 1rem; z-index: 1040; display: flex; align-items: center; gap: .45rem;
+  border: 0; border-radius: 999px; padding: .55rem 1.05rem .55rem .85rem; cursor: pointer;
+  background: var(--lb-accent); color: #fff; font-weight: 650; font-size: .95rem;
+  box-shadow: 0 6px 18px rgba(59, 91, 219, .38); transition: transform .15s, box-shadow .15s, filter .15s;
+}
+.ns-fab span[aria-hidden] { font-size: 1.15rem; line-height: 1; }
+.ns-fab:hover { transform: translateY(-2px); box-shadow: 0 9px 22px rgba(59, 91, 219, .45); }
+.ns-fab:focus-visible { outline: 3px solid rgba(59, 91, 219, .5); outline-offset: 3px; }
+.ns-fab.ns-locked { background: #8a94a6; box-shadow: none; filter: saturate(.4); }
+.ns-fab.ns-locked::after { content: "🔒"; font-size: .9rem; }
+@media (max-width: 576px) {
+  .ns-fab { padding: .7rem; left: .75rem; bottom: .75rem; }
+  .ns-fab-text { display: none; }
+}
+@media print { .ns-fab, .ns-panel, .ns-pop { display: none !important; } }
+
+/* Leiste */
+.ns-panel { position: fixed; inset: 0; z-index: 1060; pointer-events: none; }
+.ns-backdrop { position: absolute; inset: 0; background: rgba(20, 30, 50, .35); opacity: 0; transition: opacity .25s; }
+.ns-drawer {
+  position: absolute; top: 0; right: 0; bottom: 0; width: min(460px, 100vw); display: flex; flex-direction: column;
+  background: #f7f9fd; box-shadow: -8px 0 30px rgba(20, 30, 60, .25); transform: translateX(102%);
+  transition: transform .3s cubic-bezier(.2, .8, .3, 1);
+}
+.ns-panel.ns-open { pointer-events: auto; }
+.ns-panel.ns-open .ns-backdrop { opacity: 1; }
+.ns-panel.ns-open .ns-drawer { transform: none; }
+html.ns-noscroll { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .ns-drawer, .ns-backdrop { transition: none; } }
+
+.ns-top {
+  display: flex; align-items: center; gap: .75rem; padding: .85rem 1rem; color: #fff;
+  background: linear-gradient(120deg, var(--lb-accent), #5c7cfa);
+}
+.ns-title { font-size: 1.1rem; flex: 1; }
+.ns-page { color: #fff; opacity: .9; font-size: .85rem; text-decoration: none; }
+.ns-page:hover { opacity: 1; text-decoration: underline; color: #fff; }
+.ns-close {
+  border: 0; background: rgba(255, 255, 255, .2); color: #fff; width: 2rem; height: 2rem; border-radius: 50%;
+  font-size: 1rem; cursor: pointer;
+}
+.ns-close:hover { background: rgba(255, 255, 255, .35); }
+
+.ns-tools { display: flex; align-items: center; gap: .6rem; padding: .75rem 1rem .4rem; flex-wrap: wrap; }
+.ns-search {
+  flex: 1; min-width: 10rem; border: 1px solid var(--lb-border); border-radius: 999px; padding: .45rem .95rem;
+  background: #fff; font-size: .95rem;
+}
+.ns-search:focus { outline: none; border-color: var(--lb-accent); box-shadow: 0 0 0 3px var(--lb-accent-soft); }
+.ns-level { display: flex; align-items: center; gap: .35rem; font-size: .85rem; color: var(--lb-muted); white-space: nowrap; cursor: pointer; }
+
+.ns-tabs { display: flex; gap: .35rem; padding: .35rem 1rem .6rem; overflow-x: auto; border-bottom: 1px solid var(--lb-border); }
+.ns-tabs button {
+  border: 0; border-radius: 999px; padding: .35rem .9rem; font-weight: 600; font-size: .9rem; white-space: nowrap; cursor: pointer;
+  background: var(--lb-accent-soft); color: var(--lb-accent);
+}
+.ns-tabs button[aria-selected="true"] { background: var(--lb-accent); color: #fff; }
+.ns-count { display: inline-block; min-width: 1.3rem; padding: 0 .3rem; border-radius: 999px; background: rgba(255, 255, 255, .7); color: var(--lb-accent); font-size: .75rem; }
+
+.ns-content { flex: 1; overflow-y: auto; padding: .8rem 1rem 1.5rem; }
+.ns-content > p:first-child { margin-top: 0; }
+.ns-muted { color: var(--lb-muted); }
+
+.ns-entry {
+  background: #fff; border: 1px solid var(--lb-border); border-radius: .8rem; margin-bottom: .55rem;
+  box-shadow: 0 1px 4px rgba(30, 50, 90, .06);
+}
+.ns-entry > summary {
+  display: flex; align-items: center; gap: .5rem; padding: .55rem .85rem; cursor: pointer; font-weight: 650; list-style: none;
+}
+.ns-entry > summary::-webkit-details-marker { display: none; }
+.ns-entry > summary::before { content: "▸"; color: var(--lb-accent); transition: transform .15s; }
+.ns-entry[open] > summary::before { transform: rotate(90deg); }
+.ns-entry > summary > span:first-child { flex: 1; }
+.ns-ab { font-size: .72rem; font-weight: 600; color: var(--lb-muted); background: var(--lb-surface); border-radius: 999px; padding: .1rem .5rem; }
+.ns-body { padding: 0 .95rem .7rem; overflow-x: auto; font-size: .95rem; }
+.ns-body > :last-child { margin-bottom: 0; }
+.ns-body table { font-size: .9rem; margin-bottom: .4rem; }
+.ns-body mjx-container[display="true"] { margin: .4em 0 !important; }
+.ns-body img, .ns-body svg { max-width: 100%; height: auto; }
+
+/* Begriffe im Text */
+span.begriff {
+  cursor: help; border-bottom: 2px dotted var(--lb-accent); color: inherit; font-weight: 500;
+  background: linear-gradient(transparent 60%, var(--lb-accent-soft) 60%);
+}
+span.begriff:hover, span.begriff:focus-visible { background: var(--lb-accent-soft); outline: none; border-radius: .2rem; }
+.ns-pop {
+  position: absolute; z-index: 1070; padding: .7rem .85rem .6rem; border-radius: .8rem; background: #fff;
+  border: 1px solid var(--lb-border); box-shadow: 0 10px 30px rgba(20, 30, 60, .2); font-size: .93rem;
+  animation: ns-pop .18s ease-out;
+}
+@keyframes ns-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.ns-pop .ns-body { padding: .25rem 0 0; }
+.ns-pop-title { color: var(--lb-accent); }
+.ns-pop-more { margin-top: .45rem; border: 0; background: none; padding: 0; color: var(--lb-accent); font-weight: 600; font-size: .85rem; cursor: pointer; }
+.ns-pop-more:hover { text-decoration: underline; }
+
+/* kurze Meldung (gesperrt) */
+.ns-flash {
+  position: fixed; left: 50%; bottom: 4.5rem; transform: translate(-50%, 10px); z-index: 1080; opacity: 0; pointer-events: none;
+  background: #1f2937; color: #fff; padding: .55rem 1rem; border-radius: .7rem; font-size: .92rem; transition: opacity .2s, transform .2s;
+  max-width: calc(100vw - 2rem);
+}
+.ns-flash.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Nachschlage-Seite selbst: Einträge als Karten */
+.ns-refpage section.level3 {
+  background: var(--lb-surface); border-radius: .8rem; padding: .3rem 1rem .6rem; margin: .8rem 0; box-shadow: var(--lb-shadow);
+}
+.ns-refpage section.level3[data-ab]::before {
+  content: "ab Kl. " attr(data-ab); float: right; margin-top: .9rem; font-size: .72rem; font-weight: 600; color: var(--lb-muted);
+}
+
+/* „Bisher im Kapitel“ */
+.ns-tabs { scrollbar-width: none; }
+.ns-tabs::-webkit-scrollbar { display: none; }
+.ns-tabs button.ns-tab-chapter:not([aria-selected="true"]) { border-style: dashed; }
+.ns-lesson > summary > span:first-child { font-weight: 600; }
+.ns-body div.sourceCode, .ns-body pre { font-size: .85rem; margin: .4rem 0; }
+.ns-body pre { white-space: pre; overflow-x: auto; }
+.ns-body h2, .ns-body h3 { font-size: 1rem; margin: .8rem 0 .35rem; }
+.ns-body .callout { margin: .5rem 0; }
+.ns-open-lesson { margin: .5rem 0 0; font-size: .88rem; text-align: right; }
+.ns-open-lesson a { text-decoration: none; font-weight: 600; }
+.ns-body th, .ns-body td { padding: .25rem .4rem; }
+.ns-lesson .ns-body table { font-size: .82rem; }
+.ns-lesson .ns-body code { word-break: break-word; }
