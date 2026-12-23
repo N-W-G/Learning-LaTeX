@@ -1,0 +1,18 @@
+---
+title: "Imprint"
+toc: false
+---
+
+LaTeX Path is a private, non-commercial learning project.
+
+**Contact:** [lernwebseiten@gmx.de](mailto:lernwebseiten@gmx.de)
+
+You can also report mistakes and suggestions publicly on [GitHub](https://github.com/N-W-G/Learning-LaTeX/issues).
+
+## Fonts and software
+
+Inter and JetBrains Mono are used under the SIL Open Font License 1.1 ([Inter](theme/schrift/inter-LICENSE.txt), [JetBrains Mono](theme/schrift/jetbrains-mono-LICENSE.txt)). The source code of this site, including the licences of the components it uses, is on [GitHub](https://github.com/N-W-G/Learning-LaTeX).
+
+## Links
+
+The operators of linked sites are responsible for their content.

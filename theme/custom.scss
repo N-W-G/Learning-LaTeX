@@ -14,10 +14,9 @@ $sidebar-bg: #d9e3f1;
 $code-color: #24527a;
 $code-bg: #e7eef8;
 $footer-bg: #d9e3f1;
+$web-font-path: false; // Morph lädt sonst Nunito von Google; Schriften liegen in theme/schrift
 
 /*-- scss:rules --*/
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 // Farben für lernpfad.css (passend zu Morph)
 :root {
   --lp-surface: #eef3fa;

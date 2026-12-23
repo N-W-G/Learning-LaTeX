@@ -3,8 +3,11 @@ project:
   output-dir: _site
   # Erzeugt course.json (Kursstruktur für Fortschritt & Erfolge) aus den .qmd-Dateien
   pre-render: scripts/build_course.py
+  # Entfernt ein Quarto-Skript, das ungefragt im Browser speichert
+  post-render: scripts/ohne_speicher.py
   resources:
     - course.json
+    - theme/schrift/*
   render:
     - "*.qmd"
     - "!README.md"
@@ -51,12 +54,16 @@ website:
         - practice/index.qmd
         - auto: "practice/*/"
   page-footer:
-    center: "Live preview by [LaTeX.js](https://latex.js.org) · real PDFs by pdfLaTeX (TeX Live 2026) via [Siglum](https://github.com/SiglumProject/siglum), right in your browser. Progress is saved only in this browser."
+    left: "Live preview by [LaTeX.js](https://latex.js.org) · real PDFs by pdfLaTeX (TeX Live 2026) via [Siglum](https://github.com/SiglumProject/siglum), right in your browser. Progress is saved only in this browser."
+    right:
+      - {text: 'Privacy', href: privacy.qmd}
+      - {text: 'Imprint', href: imprint.qmd}
 
 format:
   html:
     theme:
       light: [morph, theme/custom.scss]
+    css: theme/schrift.css
     toc: true
     toc-title: "On this page"
     code-copy: true

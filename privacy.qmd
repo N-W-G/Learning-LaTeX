@@ -1,0 +1,44 @@
+---
+title: "Privacy"
+toc: false
+---
+
+LaTeX Path sets no cookies, counts no visits and shows no ads. There is no account. Fonts come from the same server as the site.
+
+## What is stored in your browser
+
+- **Your progress:** which lessons you opened and when, solved exercises, attempts, opened hints, XP, achievements and active days (`localStorage`, entry `lernpfad:latex-path:v1`). The entry is created on your first visit, because showing progress is a core part of this site.
+- **Your answers** to exercises, if the exercise keeps them, and collapsed side panels.
+- **Your LaTeX code** in the exercises and the sandbox, and whether the PDF updates automatically.
+- **LaTeX files:** downloaded packages may be kept in the browser cache so that they don't have to be loaded again.
+- **AI settings:** only if you enter them yourself, including your API key. You choose whether they are kept for this tab or on this device.
+- **Technical entries** that let exercises run, for example after a page reload.
+
+These entries stay on your device. Nobody else can see them, including the operator of this site. You can delete your progress on the [Progress](progress.qmd) page and everything else in your browser settings. The storage is needed for the functions of this site, so no consent is required (§ 25(2) no. 2 TDDDG, the German law on privacy in digital services).
+
+## What is loaded from other providers
+
+The editor, the quick preview, the PDF viewer and the LaTeX program are not stored on this site. Your browser loads them from other providers:
+
+- **[jsDelivr](https://www.jsdelivr.com/)** delivers the editor, the quick preview and the PDF viewer. The quick preview is loaded as soon as you open a page.
+- **esm.sh** and **packages.siglum.org** deliver pdfLaTeX and its packages. They are contacted when an exercise scrolls into view and the first PDF is made.
+
+These providers receive your IP address, the usual browser details and the address of this website. The names of the LaTeX packages you use may show in the requests. Your text itself is not sent: the PDF is made in your browser.
+
+The legal basis is the legitimate interest in offering exercises that run without installing anything (Art. 6(1)(f) GDPR). See the [jsDelivr privacy policy](https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
+
+## Hosting
+
+This site is hosted on GitHub Pages, a service of GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. When you open a page, GitHub processes technically necessary data, above all your IP address, and according to GitHub stores it for security reasons. The operator of this site has no access to this data. The legal basis is the legitimate interest in providing the site securely and reliably (Art. 6(1)(f) GDPR). Data may be transferred to the USA. See the [GitHub privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+
+## AI feedback (optional)
+
+AI feedback and AI exercises only work once you have entered your own API key. When you press one of these buttons, your browser sends your code, the exercise and related details directly to the provider you chose. That provider's terms and privacy policy apply. Don't put personal information in your code. Without a key, nothing is sent.
+
+## If you get in touch
+
+E-mails go through the provider GMX (1&1 Mail & Media GmbH). Your message and contact details are only used to answer you and are then deleted, unless the law requires them to be kept (Art. 6(1)(f) GDPR). Posts on GitHub are public, so please don't write anything personal there.
+
+## Your rights
+
+Under the GDPR you have the right to access, correct, delete or restrict the processing of your data, and to data portability. You can **object** to processing based on legitimate interests for reasons arising from your particular situation (Art. 21 GDPR). You can also complain to a data protection authority, in North Rhine-Westphalia the [LDI NRW](https://www.ldi.nrw.de/). The operator of this site is responsible: the GitHub account [N-W-G](https://github.com/N-W-G), reachable at [lernwebseiten@gmx.de](mailto:lernwebseiten@gmx.de).

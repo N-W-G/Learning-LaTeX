@@ -60,3 +60,10 @@ Git-Regeln (Account N-W-G, selbst pushen, keine Attribution): siehe `../CLAUDE.m
 quarto preview
 quarto render && node tools/check_solutions.mjs     # Inhalte prüfen
 ```
+
+## Recht und Datenschutz
+
+- `privacy.qmd` und `imprint.qmd` (Fußzeile). Kontakt `lernwebseiten@gmx.de`; Name und Anschrift fehlen bewusst, nicht ungefragt einsetzen.
+- Schriften liegen in `theme/schrift/` (OFL), eingebunden über `theme/schrift.css`. `$web-font-path: false` verhindert, dass Morph Nunito von Google lädt. Keine Google-Schriften mehr einbauen.
+- `scripts/ohne_speicher.py` (post-render) leert Quartos Reiter-Skript, weil es ungefragt speichert.
+- Kommt ein neuer fremder Server oder Speichereintrag dazu, `privacy.qmd` anpassen.
